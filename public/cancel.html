@@ -1,0 +1,144 @@
+<!-- MeMigliore Onboarding Cancel Page -->
+<!DOCTYPE html>
+<html lang="it" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagamento Annullato - MeMigliore ✕</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    
+    <!-- Google Fonts: Cormorant Garamond & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        try {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brandDark: '#070708',
+                            brandBg: '#070708',
+                            brandCard: '#121214',
+                            brandBorder: '#1e293b',
+                            brandGold: '#C8A96A',
+                            brandGoldHover: '#D5B87D',
+                            brandWhite: '#FFFFFF'
+                        },
+                        fontFamily: {
+                            serif: ['Cormorant Garamond', 'serif'],
+                            sans: ['Poppins', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        } catch (e) {
+            console.error("Errore configurazione Tailwind:", e);
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070708;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C8A96A;
+        }
+
+        /* Deep Obsidian Background */
+        .ambient-bg {
+            background-color: #070708;
+            background-image: radial-gradient(circle at top right, rgba(200, 169, 106, 0.05) 0%, transparent 55%),
+                              radial-gradient(circle at bottom left, rgba(20, 50, 120, 0.07) 0%, transparent 60%);
+        }
+
+        /* Dark Card Charcoal with Champagne Gold Accent borders */
+        .glass-card {
+            background-color: #121214;
+            border: 1px solid rgba(200, 169, 106, 0.08);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="ambient-bg text-gray-300 min-h-screen flex flex-col justify-between font-sans h-full overflow-x-hidden selection:bg-brandGold selection:text-brandDark">
+
+    <!-- Brand Header -->
+    <header class="w-full max-w-7xl mx-auto px-6 py-5 flex items-center justify-between border-b border-white/5 relative z-10">
+        <a href="/" class="flex items-center group select-none">
+            <img src="assets/logo.png" alt="MeMigliore Logo" class="h-8 w-auto object-contain bg-transparent">
+        </a>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow flex items-center justify-center px-4 py-12 relative z-10 w-full">
+        <div class="w-full max-w-md mx-auto">
+            
+            <div class="glass-card p-6 sm:p-10 rounded-xl text-center font-sans bg-[#121214]">
+                <!-- Cancel circle -->
+                <div class="h-20 w-20 rounded-full bg-rose-500/5 border border-rose-500/30 text-rose-500 flex items-center justify-center text-4xl mx-auto mb-6">
+                    <i class="fa-solid fa-xmark"></i>
+                </div>
+                
+                <h2 class="font-serif font-medium text-3xl text-white mb-2 leading-none italic">
+                    Checkout Annullato
+                </h2>
+                <p class="text-gray-400 text-sm mb-6 leading-relaxed font-sans font-light">
+                    Il processo di pagamento è stato annullato. Nessun addebito è stato effettuato.
+                </p>
+                <p class="text-gray-500 text-xs mb-8 leading-relaxed font-sans font-light">
+                    Se hai riscontrato problemi o vuoi utilizzare un metodo di pagamento differente, puoi riprovare ad avviare la procedura.
+                </p>
+
+                <div class="flex flex-col gap-3">
+                    <button onclick="goToResults()" class="w-full py-4 rounded-lg bg-brandGold text-brandDark font-sans font-bold text-xs tracking-widest uppercase hover:bg-brandGoldHover transition-colors shadow-lg active:scale-95 duration-150">
+                        Riprova
+                    </button>
+                    <button onclick="goToHome()" class="w-full py-4 rounded-lg bg-white/5 border border-white/10 hover:border-brandGold hover:bg-brandGold hover:text-brandDark text-gray-450 hover:text-brandDark transition-all duration-150 font-sans font-bold text-xs tracking-widest uppercase">
+                        Torna alla Home
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-7xl mx-auto px-6 py-6 border-t border-white/5 text-center text-xs text-gray-600 relative z-10 font-sans">
+        <p>&copy; 2026 MeMigliore. Tutti i diritti riservati.</p>
+        <p class="mt-1 text-gray-700">Progettato per calisthenics, fitness personalizzato e nutrizione flessibile di lusso.</p>
+    </footer>
+
+    <script>
+        function goToResults() {
+            if (window.location.protocol === 'file:') {
+                window.location.href = 'results.html';
+            } else {
+                window.location.href = '/results';
+            }
+        }
+
+        function goToHome() {
+            if (window.location.protocol === 'file:') {
+                window.location.href = 'index.html';
+            } else {
+                window.location.href = '/';
+            }
+        }
+    </script>
+</body>
+</html>

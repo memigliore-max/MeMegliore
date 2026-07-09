@@ -1,0 +1,618 @@
+<!-- MeMigliore Onboarding Results Page -->
+<!DOCTYPE html>
+<html lang="it" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeMigliore - Analisi Personalizzata 💪</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    
+    <!-- Google Fonts: Cormorant Garamond (headings) & Poppins (body/CTAs) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        try {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brandDark: '#070708',
+                            brandBg: '#070708',
+                            brandCard: '#121214',
+                            brandBorder: '#1e293b',
+                            brandGold: '#C8A96A',
+                            brandGoldHover: '#D5B87D',
+                            brandWhite: '#FFFFFF'
+                        },
+                        fontFamily: {
+                            serif: ['Cormorant Garamond', 'serif'],
+                            sans: ['Poppins', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        } catch (e) {
+            console.error("Errore configurazione Tailwind:", e);
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070708;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C8A96A;
+        }
+
+        /* Standalone cultural heritage theme colors */
+        .ambient-bg {
+            background-color: #070708;
+            background-image: radial-gradient(circle at top right, rgba(200, 169, 106, 0.05) 0%, transparent 55%),
+                              radial-gradient(circle at bottom left, rgba(20, 50, 120, 0.07) 0%, transparent 60%);
+        }
+
+        /* Dark Card Charcoal with Champagne Gold Accent borders */
+        .glass-card {
+            background-color: #121214;
+            border: 1px solid rgba(200, 169, 106, 0.08);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        #coach-gallery-img {
+            transition: opacity 0.15s ease-in-out, transform 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="ambient-bg text-gray-300 min-h-screen flex flex-col justify-between font-sans h-full overflow-x-hidden selection:bg-brandGold selection:text-brandDark">
+
+    <!-- Brand Header -->
+    <header class="w-full max-w-7xl mx-auto px-6 py-5 flex items-center justify-between border-b border-white/5 relative z-10">
+        <a href="/" class="flex items-center group select-none">
+            <img src="assets/logo.png" alt="MeMigliore Logo" class="h-8 w-auto object-contain bg-transparent">
+        </a>
+    </header>
+
+    <!-- Main Results Layout -->
+    <main class="flex-grow flex items-center justify-center px-4 py-12 relative z-10 w-full">
+        <div id="results-container" class="w-full max-w-5xl mx-auto transition-opacity duration-200 opacity-0">
+            <!-- Results get rendered dynamically -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-7xl mx-auto px-6 py-6 border-t border-white/5 text-center text-xs text-gray-600 relative z-10 font-sans">
+        <p>&copy; 2026 MeMigliore. Tutti i diritti riservati.</p>
+        <p class="mt-1 text-gray-700">Progettato per calisthenics, fitness personalizzato e nutrizione flessibile di lusso.</p>
+    </footer>
+
+    <script>
+        window.onload = function() {
+            // Retrieve questionnaire answers
+            const storedAnswers = localStorage.getItem('memigliore_quiz_answers');
+            if (!storedAnswers) {
+                // If answers are missing, redirect to quiz (support file:// fallback)
+                if (window.location.protocol === 'file:') {
+                    window.location.href = 'quiz.html';
+                } else {
+                    window.location.href = '/quiz';
+                }
+                return;
+            }
+
+            const userAnswers = JSON.parse(storedAnswers);
+            renderResults(userAnswers);
+        };
+
+        function renderResults(userAnswers) {
+            const container = document.getElementById('results-container');
+
+            const height = parseFloat(userAnswers.height) || 178;
+            const weight = parseFloat(userAnswers.weight) || 74;
+            const goalWeight = parseFloat(userAnswers.goal_weight) || 70;
+            const age = parseInt(userAnswers.age) || 28;
+            const gender = userAnswers.gender || 'male';
+
+            // BMI calculation
+            const bmi = (weight / ((height / 100) * (height / 100))).toFixed(1);
+            let bmiCategory = "Normopeso";
+            let bmiColor = "text-brandGold";
+            if (bmi < 18.5) {
+                bmiCategory = "Sottopeso";
+                bmiColor = "text-blue-400";
+            } else if (bmi >= 25 && bmi < 30) {
+                bmiCategory = "Sovrappeso";
+                bmiColor = "text-amber-400";
+            } else if (bmi >= 30) {
+                bmiCategory = "Obesità";
+                bmiColor = "text-rose-500";
+            }
+
+            // BMR & TDEE Calculations
+            let genderFactor = 5;
+            if (gender === 'female') genderFactor = -161;
+            if (gender === 'unspecified') genderFactor = -80;
+            const bmr = Math.round(10 * weight + 6.25 * height - 5 * age + genderFactor);
+
+            let activityMultiplier = 1.2;
+            if (userAnswers.job_activity === 'moderate') activityMultiplier = 1.375;
+            if (userAnswers.job_activity === 'heavy') activityMultiplier = 1.55;
+            const tdee = Math.round(bmr * activityMultiplier);
+
+            // Recommending target calories
+            const isDeficit = goalWeight < weight;
+            const calorieTarget = isDeficit ? Math.round(tdee - 450) : Math.round(tdee + 300);
+
+            // --- 1. BMI Needle Angle Computation ---
+            // Clamp BMI between 15 and 35
+            const clampedBmi = Math.max(15, Math.min(35, parseFloat(bmi)));
+            const bmiPercent = (clampedBmi - 15) / (35 - 15);
+            const needleAngle = -180 + (bmiPercent * 180);
+
+            // --- 2. Sigmoid Weights Projection Curve Data ---
+            const weightPoints = [];
+            const wMin = Math.min(weight, goalWeight) - 2;
+            const wMax = Math.max(weight, goalWeight) + 2;
+            for (let week = 0; week <= 12; week++) {
+                // Sigmoid mapping: range from -3 to +3
+                const x = -3 + (week / 12) * 6;
+                const factor = 1 / (1 + Math.exp(-x));
+                const currentW = weight + (goalWeight - weight) * factor;
+                
+                // Map to SVG coordinates: X bounds [35, 265], Y bounds [100, 20]
+                const svgX = 35 + (week / 12) * (265 - 35);
+                const svgY = 100 - ((currentW - wMin) / (wMax - wMin)) * (100 - 20);
+                weightPoints.push(`${svgX},${svgY}`);
+            }
+            const sigmoidPathD = `M ${weightPoints.join(' L ')}`;
+
+            // --- 3. Comparative Progress Chart Data ---
+            const progressWith = [];
+            const progressWithout = [];
+            for (let week = 0; week <= 12; week++) {
+                const svgX = 35 + (week / 12) * (265 - 35);
+                
+                // With MeMigliore: Sigmoidal scaling to 95% progress
+                const wFactor = 1 / (1 + Math.exp(-(-2.5 + (week / 12) * 5.5)));
+                const yWith = 100 - (wFactor * 80);
+                progressWith.push(`${svgX},${yWith}`);
+
+                // Without Assistance: Plateauing/Fluctuating progress around 25-35%
+                const stagnation = Math.min(week, 7) / 12 * 35 + Math.sin(week * 1.5) * 2.5;
+                const yWithout = 100 - (stagnation);
+                progressWithout.push(`${svgX},${yWithout}`);
+            }
+            const pathWithD = `M ${progressWith.join(' L ')}`;
+            const pathWithoutD = `M ${progressWithout.join(' L ')}`;
+
+            container.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <!-- Header Title (Cormorant Garamond) -->
+                    <div class="text-center mb-10 font-sans">
+                        <span class="text-brandGold font-bold text-xs uppercase tracking-widest bg-[#C8A96A]/5 px-4 py-1.5 rounded-full border border-brandGold/20">
+                            ANALISI COMPLETATA
+                        </span>
+                        <h2 class="font-serif font-medium text-3xl sm:text-4xl md:text-5xl mt-4 text-white italic">
+                            Il tuo Piano di Trasformazione MeMigliore
+                        </h2>
+                        <p class="text-gray-400 font-light mt-2 text-sm sm:text-base font-sans">
+                            Risultati calcolati con successo in base alle tue specifiche fisiologiche.
+                        </p>
+                    </div>
+
+                    <!-- Main Dashboard Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 w-full items-stretch font-sans">
+                        
+                        <!-- Left Visualizations & Profiling Column -->
+                        <div class="lg:col-span-1 flex flex-col gap-6 items-stretch">
+                                                     <!-- Left Profiling Summary Card -->
+                            <div class="glass-card p-6 sm:p-8 rounded-xl flex flex-col justify-between border-2 border-brandGold/45 bg-[#121214] shadow-xl shadow-brandGold/5">
+                                <div>
+                                    <h4 class="font-serif font-medium text-2xl text-white mb-6 border-b border-brandBorder pb-3 italic">
+                                        Profilo Benessere
+                                    </h4>
+                                    
+                                    <div class="space-y-6 text-sm font-sans">
+                                        
+                                        <!-- BMI Metric -->
+                                        <div class="border-b border-brandBorder/40 pb-4">
+                                            <span class="text-[#A0A0A5] text-xs uppercase tracking-wider block font-light">Indice Massa Corporea (BMI)</span>
+                                            <div class="flex justify-between items-baseline mt-1">
+                                                <span class="text-white font-bold text-lg font-sans">${bmi}</span>
+                                                <span class="${bmiColor} text-xs font-bold uppercase tracking-wider font-sans">(${bmiCategory})</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- BMI Gauge SVG Visualization -->
+                                        <div class="py-2">
+                                            <svg width="100%" height="110" viewBox="0 0 200 110" class="mx-auto overflow-visible select-none">
+                                                <!-- Background Track -->
+                                                <path d="M 30,110 A 70,70 0 0,1 170,110" fill="none" stroke="#1e293b" stroke-width="12" stroke-linecap="round"/>
+                                                
+                                                <!-- Arc Segments -->
+                                                <!-- Blue: Underweight (BMI < 18.5) -->
+                                                <path d="M 30,110 A 70,70 0 0,1 40.3,73.6" fill="none" stroke="#60a5fa" stroke-width="12"/>
+                                                <!-- Green: Normal (18.5 - 24.9) -->
+                                                <path d="M 40.3,73.6 A 70,70 0 0,1 100,40" fill="none" stroke="#34d399" stroke-width="12"/>
+                                                <!-- Orange: Overweight (25.0 - 29.9) -->
+                                                <path d="M 100,40 A 70,70 0 0,1 149.5,60.5" fill="none" stroke="#fb923c" stroke-width="12"/>
+                                                <!-- Red: Obese (>= 30.0) -->
+                                                <path d="M 149.5,60.5 A 70,70 0 0,1 170,110" fill="none" stroke="#f87171" stroke-width="12"/>
+                                                
+                                                <!-- Needle -->
+                                                <g transform="translate(100, 110) rotate(${needleAngle})">
+                                                    <!-- White pointer with sharp polygon tip -->
+                                                    <line x1="0" y1="0" x2="62" y2="0" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+                                                    <polygon points="52,-3 62,0 52,3" fill="#FFFFFF"/>
+                                                    <!-- Gold Cap -->
+                                                    <circle cx="0" cy="0" r="5" fill="#C8A96A" stroke="#FFFFFF" stroke-width="1.5"/>
+                                                </g>
+                                                
+                                                <!-- Labels (positioned perfectly above boundary clipping) -->
+                                                <text x="32" y="45" fill="#A0A0A5" font-family="Poppins" font-size="7" text-anchor="middle">Sottopeso</text>
+                                                <text x="100" y="22" fill="#34d399" font-family="Poppins" font-size="7.5" font-weight="bold" text-anchor="middle">Normopeso</text>
+                                                <text x="168" y="45" fill="#A0A0A5" font-family="Poppins" font-size="7" text-anchor="middle">Sovrappeso</text>
+                                                <text x="188" y="85" fill="#f87171" font-family="Poppins" font-size="7" text-anchor="middle">Obeso</text>
+                                            </svg>
+                                        </div>
+
+                                        <!-- BMR Metric -->
+                                        <div class="border-b border-brandBorder/40 pb-4">
+                                            <span class="text-[#A0A0A5] text-xs uppercase tracking-wider block font-light">Metabolismo Basale (BMR)</span>
+                                            <span class="text-white font-bold block mt-1 text-base font-sans">${bmr} <span class="text-xs text-gray-500 font-normal">kcal/giorno</span></span>
+                                        </div>
+
+                                        <!-- TDEE Metric -->
+                                        <div class="border-b border-brandBorder/40 pb-4">
+                                            <span class="text-[#A0A0A5] text-xs uppercase tracking-wider block font-light font-sans">Fabbisogno Energetico Giornaliero (TDEE)</span>
+                                            <span class="text-white font-bold block mt-1 text-base font-sans">${tdee} <span class="text-xs text-gray-500 font-normal">kcal/giorno</span></span>
+                                        </div>
+
+                                        <!-- Calorie Target Metric (Primary Action Metric Highlighted in Gold) -->
+                                        <div>
+                                            <span class="text-[#A0A0A5] text-xs uppercase tracking-wider block font-light font-sans">Fabbisogno Consigliato</span>
+                                            <span class="text-brandGold font-black block mt-1 text-2xl tracking-wide font-sans">${calorieTarget} <span class="text-xs text-brandGold/75 font-normal uppercase tracking-widest ml-1 font-sans">kcal/giorno</span></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Citation box with proper translations and font sizing -->
+                                <div class="mt-8 pt-4 border-t border-brandBorder bg-white/[0.01] rounded-lg p-3 text-center text-xs text-[#A0A0A5] font-light leading-relaxed font-sans">
+                                    I dati sopra riportati sono stati elaborati matematicamente in conformità con le formule scientifiche di Harris-Benedict e Mifflin-St Jeor.
+                                </div>
+                            </div>
+
+                            <!-- Sigmoid weight projection Curve Card -->
+                            <div class="glass-card p-5 rounded-xl border border-brandGold/10 bg-[#121214] flex flex-col justify-between">
+                                <div>
+                                    <h4 class="font-serif font-medium text-lg text-white mb-1.5 italic">Proiezione Peso (12 Settimane)</h4>
+                                    <p class="text-[11px] text-gray-400 font-light leading-relaxed mb-4">Grafico predittivo dell'andamento corporeo stimato con il programma.</p>
+                                    
+                                    <svg width="100%" height="115" viewBox="0 0 300 115" class="overflow-visible select-none">
+                                        <!-- Lines -->
+                                        <line x1="35" y1="20" x2="265" y2="20" stroke="#1e293b" stroke-dasharray="3"/>
+                                        <line x1="35" y1="60" x2="265" y2="60" stroke="#1e293b" stroke-dasharray="3"/>
+                                        <line x1="35" y1="100" x2="265" y2="100" stroke="#1e293b" stroke-dasharray="3"/>
+                                        
+                                        <!-- Curve -->
+                                        <path d="${sigmoidPathD}" fill="none" stroke="#C8A96A" stroke-width="2.5" stroke-linecap="round"/>
+                                        
+                                        <!-- Dots -->
+                                        <circle cx="35" cy="${weightPoints[0].split(',')[1]}" r="3" fill="#FFFFFF" stroke="#C8A96A" stroke-width="1.5"/>
+                                        <circle cx="265" cy="${weightPoints[12].split(',')[1]}" r="3" fill="#C8A96A" stroke="#FFFFFF" stroke-width="1.5"/>
+                                        
+                                        <!-- Labels -->
+                                        <text x="35" y="112" fill="#64748b" font-size="7" text-anchor="middle">Sett 0</text>
+                                        <text x="150" y="112" fill="#64748b" font-size="7" text-anchor="middle">Sett 6</text>
+                                        <text x="265" y="112" fill="#64748b" font-size="7" text-anchor="middle">Sett 12</text>
+                                        
+                                        <text x="28" y="${parseFloat(weightPoints[0].split(',')[1]) + 2.5}" fill="#FFFFFF" font-size="7.5" text-anchor="end">${weight.toFixed(0)}kg</text>
+                                        <text x="272" y="${parseFloat(weightPoints[12].split(',')[1]) + 2.5}" fill="#C8A96A" font-size="7.5" font-weight="bold" text-anchor="start">${goalWeight.toFixed(0)}kg</text>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Comparative progress chart (Con MeMigliore vs Senza Assistenza) -->
+                            <div class="glass-card p-5 rounded-xl border border-brandGold/10 bg-[#121214] flex flex-col justify-between">
+                                <div>
+                                    <h4 class="font-serif font-medium text-lg text-white mb-1.5 italic">Con MeMigliore vs. Fai da Te</h4>
+                                    <p class="text-[11px] text-gray-400 font-light leading-relaxed mb-4">Grafico comparativo dei progressi stimati delle tue abilità atletiche.</p>
+                                    
+                                    <svg width="100%" height="115" viewBox="0 0 300 115" class="overflow-visible select-none">
+                                        <!-- Lines -->
+                                        <line x1="35" y1="20" x2="265" y2="20" stroke="#1e293b" stroke-dasharray="3"/>
+                                        <line x1="35" y1="100" x2="265" y2="100" stroke="#1e293b" stroke-dasharray="3"/>
+                                        
+                                        <!-- Lines -->
+                                        <path d="${pathWithD}" fill="none" stroke="#C8A96A" stroke-width="2.5" stroke-linecap="round"/>
+                                        <path d="${pathWithoutD}" fill="none" stroke="#475569" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3"/>
+                                        
+                                        <!-- Labels -->
+                                        <text x="35" y="112" fill="#64748b" font-size="7" text-anchor="middle">Sett 0</text>
+                                        <text x="150" y="112" fill="#64748b" font-size="7" text-anchor="middle">Sett 6</text>
+                                        <text x="265" y="112" fill="#64748b" font-size="7" text-anchor="middle">Sett 12</text>
+                                        
+                                        <!-- Legend -->
+                                        <circle cx="50" cy="10" r="2.5" fill="#C8A96A"/>
+                                        <text x="56" y="12" fill="#e2e8f0" font-size="7">Con MeMigliore</text>
+                                        
+                                        <circle cx="160" cy="10" r="2.5" fill="#475569"/>
+                                        <text x="166" y="12" fill="#64748b" font-size="7">Senza Assistenza</text>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Pricing Columns (Updated pricing structures, tier perks & goal timelines) -->
+                        <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+                            
+                            <!-- Plan 1: Base -->
+                            <div class="pricing-card glass-card p-5 sm:p-6 rounded-xl border border-brandGold/10 flex flex-col justify-between hover:border-brandGold/30 transition-all duration-300 relative bg-[#121214] z-10">
+                                <div class="mb-4">
+                                    <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest block mb-1">Livello Base</span>
+                                    <h4 class="font-serif font-medium text-xl text-white">Piano Base</h4>
+                                    
+                                    <!-- Goal Timeline Projection -->
+                                    <div class="my-4 pt-1 pb-2 border-b border-brandBorder">
+                                        <p class="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-1">Stima Obiettivo</p>
+                                        <span class="text-xs text-gray-300 font-medium">⏳ Raggiungerai i tuoi obiettivi in circa 1 ANNO</span>
+                                    </div>
+
+                                    <div class="my-4 flex items-baseline gap-1">
+                                        <span class="text-3xl font-bold text-white">€6,99</span>
+                                        <span class="text-xs text-gray-500">/ 7 Giorni</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400 leading-relaxed mb-6 border-b border-brandBorder pb-4 font-light">
+                                        Testa la struttura del nostro metodo ed inizia ad apprendere le progressioni calistheniche di base.
+                                    </p>
+                                    
+                                    <!-- Gold Inclusions Checklist -->
+                                    <ul class="text-xs space-y-3 text-gray-300 font-light">
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5 text-[10px]"></i> 
+                                            <span>🏋️ Programma di Allenamento Personalizzato</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="pb-4">
+                                    <button onclick="selectPlan('Piano Base (7 Giorni)', 6.99)" class="w-full py-3.5 rounded-lg bg-white/5 border border-brandGold/20 hover:border-brandGold hover:bg-brandGold hover:text-brandDark text-brandGold font-bold text-xs tracking-wider uppercase transition-all duration-200">
+                                        Scegli Piano Base (€6,99)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Plan 2: Piano Accelerato (Featured & Recommended) -->
+                            <div class="pricing-card glass-card p-5 sm:p-6 rounded-xl border-2 border-brandGold flex flex-col justify-between relative bg-[#121214] shadow-xl shadow-brandGold/5 mt-6 md:mt-0 z-20">
+                                <!-- Recommended Badge (strictly styled with absolute positioning, z-index and Poppins bold capsule) -->
+                                <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#C8A96A] text-[#070708] font-sans font-bold text-[11px] uppercase tracking-wider px-4 py-1.5 rounded-full shadow-md text-center whitespace-nowrap z-10 select-none">
+                                    ⭐️ SCELTA CONSIGLIATA - MIGLIOR VALORE
+                                </div>
+
+                                <div class="mt-2 mb-4">
+                                    <span class="text-[10px] text-brandGold uppercase font-bold tracking-widest block mb-1">Progressione Rapida</span>
+                                    <h4 class="font-serif font-medium text-xl text-white">Piano Accelerato</h4>
+                                    
+                                    <!-- Goal Timeline Projection -->
+                                    <div class="my-4 pt-1 pb-2 border-b border-brandBorder">
+                                        <p class="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-1">Stima Obiettivo</p>
+                                        <span class="text-xs text-brandGold font-bold">🚀 MOLTO PIÙ VELOCEMENTE (Risultati in 4-8 settimane)</span>
+                                    </div>
+
+                                    <div class="my-4 flex items-baseline gap-1">
+                                        <span class="text-3xl font-bold text-white">€59,99</span>
+                                        <span class="text-xs text-gray-500">/ 1 Mese</span>
+                                    </div>
+                                    <p class="text-xs text-gray-350 leading-relaxed mb-6 border-b border-brandBorder pb-4 font-light">
+                                        Ottieni un affiancamento completo sia sulla programmazione atletica che nutrizionale tradizionale.
+                                    </p>
+                                    
+                                    <!-- Gold Inclusions Checklist -->
+                                    <ul class="text-xs space-y-3 text-gray-250 font-light">
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5 text-[10px]"></i> 
+                                            <span>🏋️ Programma di Allenamento Personalizzato</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5 text-[10px]"></i> 
+                                            <span>🥗 Piano Alimentare Tradizionale Italiano</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5 text-[10px]"></i> 
+                                            <span>📅 Aggiornamenti Settimanali del Programma</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="pb-4">
+                                    <button onclick="selectPlan('Piano Accelerato (1 Mese)', 59.99)" class="w-full py-3.5 rounded-lg bg-brandGold text-brandDark hover:bg-brandGoldHover font-bold text-xs tracking-wider uppercase transition-colors shadow-md">
+                                        Scegli Piano Completo (€59,99)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Plan 3: Elite -->
+                            <div class="pricing-card glass-card p-5 sm:p-6 rounded-xl border border-brandGold/10 flex flex-col justify-between hover:border-brandGold/30 transition-all duration-300 relative bg-[#121214] z-10">
+                                <div class="mb-4">
+                                    <span class="text-[10px] text-gray-500 uppercase font-bold tracking-widest block mb-1">Elite Funnel</span>
+                                    <h4 class="font-serif font-medium text-xl text-white">Trasformazione Elite</h4>
+                                    
+                                    <!-- Goal Timeline Projection -->
+                                    <div class="my-4 pt-1 pb-2 border-b border-brandBorder">
+                                        <p class="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-1">Stima Obiettivo</p>
+                                        <span class="text-xs text-green-400 font-bold">🔥 Massima Velocità & Risultati Sostenibili a Lungo Termine</span>
+                                    </div>
+
+                                    <div class="my-4 flex items-baseline gap-1">
+                                        <span class="text-3xl font-bold text-white">€129,99</span>
+                                        <span class="text-xs text-gray-500">/ 3 Mesi</span>
+                                    </div>
+                                    <p class="text-xs text-gray-400 leading-relaxed mb-6 border-b border-brandBorder pb-4 font-light">
+                                        Il percorso definitivo di 90 giorni con supervisione continua e revisioni mensili.
+                                    </p>
+                                    
+                                    <!-- Gold Inclusions Checklist -->
+                                    <ul class="text-xs space-y-3 text-gray-300 font-light">
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5 text-[10px]"></i> 
+                                            <span>🏋️ Programma di Allenamento Personalizzato</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5 text-[10px]"></i> 
+                                            <span>🥗 Piano Alimentare Tradizionale Italiano</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5 text-[10px]"></i> 
+                                            <span>📅 Aggiornamenti Settimanali del Programma</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5 text-[10px]"></i> 
+                                            <span>⚡ Coaching Prioritario 24/7</span>
+                                        </li>
+                                        <li class="flex items-start">
+                                            <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5 text-[10px]"></i> 
+                                            <span>🔄 Revisione Mensile delle Schede</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="pb-4">
+                                    <button onclick="selectPlan('Trasformazione Elite (3 Mesi)', 129.99)" class="w-full py-3.5 rounded-lg bg-white/5 border border-brandGold/20 hover:border-brandGold hover:bg-brandGold hover:text-brandDark text-brandGold font-bold text-xs tracking-wider uppercase transition-all duration-200">
+                                        Sblocca Trasformazione 3 Mesi (€129,99)
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Coach Leonardo Showcase Section -->
+                    <div class="w-full mt-12 glass-card p-6 sm:p-8 rounded-xl border border-brandGold/20 bg-[#121214] flex flex-col md:flex-row gap-8 items-center text-left">
+                        <!-- Left: Coach Profile Info -->
+                        <div class="w-full md:w-1/2 space-y-4">
+                            <span class="text-brandGold font-bold text-xs uppercase tracking-widest bg-[#C8A96A]/5 px-3 py-1.5 rounded-full border border-brandGold/10">
+                                Il Tuo Mentor
+                            </span>
+                            <h3 class="font-serif font-medium text-2xl sm:text-3xl text-white italic">
+                                Ti presentiamo il Coach Leonardo
+                            </h3>
+                            <p class="text-gray-400 font-light text-sm leading-relaxed">
+                                Leonardo è il co-fondatore di MeMigliore, esperto di Calisthenics e Nutrizione Flessibile di lusso. Avendo affrontato in prima persona il percorso di trasformazione corporea, ha sviluppato un metodo basato sulla scienza che unisce il controllo del corpo a una nutrizione sostenibile e piacevole.
+                            </p>
+                            <div class="grid grid-cols-2 gap-4 pt-2 text-xs">
+                                <div class="flex items-center gap-2 text-gray-300">
+                                    <i class="fa-solid fa-medal text-brandGold"></i>
+                                    <span>Specialista Calisthenics</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-gray-300">
+                                    <i class="fa-solid fa-apple-whole text-brandGold"></i>
+                                    <span>Nutrizione Flessibile</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-gray-300">
+                                    <i class="fa-solid fa-dumbbell text-brandGold"></i>
+                                    <span>Allenamento a Corpo Libero</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-gray-300">
+                                    <i class="fa-solid fa-users text-brandGold"></i>
+                                    <span>+1000 Clienti Soddisfatti</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Interactive Gallery / Carousel -->
+                        <div class="w-full md:w-1/2 flex flex-col items-center">
+                            <!-- Image Display Panel -->
+                            <div class="relative w-full h-80 rounded-lg overflow-hidden border border-brandBorder/60 bg-black/40 group">
+                                <img id="coach-gallery-img" src="assets/leonardo_forward.png" alt="Coach Leonardo" class="w-full h-full object-contain object-bottom transition-transform duration-500 scale-100 group-hover:scale-105 pt-4">
+                                <!-- Gradient Overlay -->
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent pointer-events-none"></div>
+                                <!-- Caption -->
+                                <div class="absolute bottom-4 left-4 right-4 text-left">
+                                    <span id="coach-gallery-tag" class="text-[10px] text-brandGold font-bold uppercase tracking-widest bg-brandGold/10 px-2 py-0.5 rounded border border-brandGold/20 mb-1 inline-block">FORMA FISICA</span>
+                                    <p id="coach-gallery-desc" class="text-xs text-white font-medium">Determinazione ed equilibrio della struttura corporea frontale.</p>
+                                </div>
+                            </div>
+
+                            <!-- Carousel Controls / Thumbnails -->
+                            <div class="flex justify-center gap-2 mt-4 w-full overflow-x-auto py-1">
+                                <button onclick="changeCoachSlide(0, 'assets/leonardo_forward.png', 'FORMA FISICA', 'Determinazione ed equilibrio della struttura corporea frontale.')" class="coach-thumb-btn w-12 h-12 rounded border-2 border-brandGold overflow-hidden transition-all opacity-100 scale-100 flex-shrink-0 bg-black">
+                                    <img src="assets/leonardo_forward.png" class="w-full h-full object-cover object-top">
+                                </button>
+                                <button onclick="changeCoachSlide(1, 'assets/leonardo_grapes.png', 'NUTRIZIONE', 'Importanza delle abitudini alimentari sostenibili e nutrizione flessibile.')" class="coach-thumb-btn w-12 h-12 rounded border border-brandBorder/40 overflow-hidden transition-all opacity-60 hover:opacity-100 hover:scale-105 flex-shrink-0 bg-black">
+                                    <img src="assets/leonardo_grapes.png" class="w-full h-full object-cover object-top">
+                                </button>
+                                <button onclick="changeCoachSlide(2, 'assets/leonardo_plank.png', 'CORE STABILITY', 'Massima stabilità del core e forza isometrica nel Plank.')" class="coach-thumb-btn w-12 h-12 rounded border border-brandBorder/40 overflow-hidden transition-all opacity-60 hover:opacity-100 hover:scale-105 flex-shrink-0 bg-black">
+                                    <img src="assets/leonardo_plank.png" class="w-full h-full object-cover object-top">
+                                </button>
+                                <button onclick="changeCoachSlide(3, 'assets/leonardo_weird_pose.png', 'MOBILITÀ', 'Flessibilità attiva e posizioni avanzate a corpo libero.')" class="coach-thumb-btn w-12 h-12 rounded border border-brandBorder/40 overflow-hidden transition-all opacity-60 hover:opacity-100 hover:scale-105 flex-shrink-0 bg-black">
+                                    <img src="assets/leonardo_weird_pose.png" class="w-full h-full object-cover object-top">
+                                </button>
+                                <button onclick="changeCoachSlide(4, 'assets/leonardo_tricep_flex.png', 'FORZA & TONO', 'Definizione dei tricipiti e delle braccia attraverso progressioni calistheniche.')" class="coach-thumb-btn w-12 h-12 rounded border border-brandBorder/40 overflow-hidden transition-all opacity-60 hover:opacity-100 hover:scale-105 flex-shrink-0 bg-black">
+                                    <img src="assets/leonardo_tricep_flex.png" class="w-full h-full object-cover object-top">
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.classList.remove('opacity-0');
+        }
+
+        function selectPlan(planName, price) {
+            // Redirect to the separate checkout page, passing details in query strings (support file:// fallback)
+            if (window.location.protocol === 'file:') {
+                window.location.href = `checkout.html?plan=${encodeURIComponent(planName)}&price=${price}`;
+            } else {
+                window.location.href = `/checkout?plan=${encodeURIComponent(planName)}&price=${price}`;
+            }
+        }
+
+        window.changeCoachSlide = function(index, imgUrl, title, desc) {
+            const mainImg = document.getElementById('coach-gallery-img');
+            const mainTag = document.getElementById('coach-gallery-tag');
+            const mainDesc = document.getElementById('coach-gallery-desc');
+            
+            if (mainImg) {
+                mainImg.style.opacity = '0';
+                setTimeout(() => {
+                    mainImg.src = imgUrl;
+                    mainImg.style.opacity = '1';
+                }, 150);
+            }
+            
+            if (mainTag) mainTag.textContent = title;
+            if (mainDesc) mainDesc.textContent = desc;
+            
+            // Update active thumbnail border
+            const buttons = document.querySelectorAll('.coach-thumb-btn');
+            buttons.forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('border-brandGold');
+                    btn.classList.remove('border-brandBorder/40');
+                    btn.style.opacity = '1';
+                } else {
+                    btn.classList.remove('border-brandGold');
+                    btn.classList.add('border-brandBorder/40');
+                    btn.style.opacity = '0.6';
+                }
+            });
+        };
+    </script>
+</body>
+</html>

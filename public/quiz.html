@@ -1,0 +1,1509 @@
+<!-- MeMigliore Onboarding Quiz Page -->
+<!DOCTYPE html>
+<html lang="it" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeMigliore - Profilazione Onboarding 💪</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    
+    <!-- Google Fonts: Premium Luxury Typography (Cormorant Garamond & Poppins) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- GSAP for Smooth Animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Tailwind Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        try {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brandDark: '#050b14',
+                            brandBg: '#050b14',
+                            brandCard: '#0d1527',
+                            brandBorder: '#1e293b',
+                            brandGold: '#C8A96A',
+                            brandGoldHover: '#DBC086',
+                            brandWhite: '#FFFFFF'
+                        },
+                        fontFamily: {
+                            serif: ['Cormorant Garamond', 'serif'],
+                            sans: ['Poppins', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        } catch (e) {
+            console.error("Errore configurazione Tailwind:", e);
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C8A96A;
+        }
+
+        /* Deep Obsidian Background */
+        .ambient-bg {
+            background-color: #050b14;
+            background-image: radial-gradient(circle at top right, rgba(200, 169, 106, 0.05) 0%, transparent 55%),
+                              radial-gradient(circle at bottom left, rgba(20, 50, 120, 0.1) 0%, transparent 60%);
+        }
+
+        /* Dark Card Charcoal with Champagne Gold Accent borders */
+        .glass-card {
+            background-color: #0d1527;
+            border: 1px solid rgba(200, 169, 106, 0.08);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Selected option highlights */
+        .active-card-glow {
+            border-color: #C8A96A;
+            box-shadow: 0 0 15px rgba(200, 169, 106, 0.15);
+        }
+
+        /* Smooth page fade transition */
+        .transition-opacity-transform {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        /* Chrome, Safari, Edge, Opera - hide number input spin buttons */
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        /* Firefox - hide number input spin buttons */
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="ambient-bg text-gray-300 h-[100dvh] w-full overflow-hidden flex flex-col justify-between overscroll-none font-sans selection:bg-brandGold selection:text-brandDark">
+
+    <!-- Global Header -->
+    <header id="global-header" class="w-full bg-transparent relative z-20 flex flex-col items-center">
+        <!-- ROW 1 (Top Bar - h-16) -->
+        <div class="w-full max-w-7xl mx-auto px-6 h-16 relative flex items-center justify-center">
+            <!-- Left: Back Arrow -->
+            <button onclick="prevStep()" class="absolute left-6 text-white hover:text-brandGold transition-colors text-lg outline-none focus:outline-none select-none flex items-center">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <!-- Center: Centered Logo Image -->
+            <a href="/" class="flex items-center justify-center select-none">
+                <img src="assets/logo.png" alt="MeMigliore Logo" class="h-8 w-auto object-contain bg-transparent">
+            </a>
+            <!-- Right: Hamburger Menu -->
+            <button class="absolute right-6 text-white hover:text-brandGold transition-colors text-lg outline-none focus:outline-none select-none">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+        <!-- ROW 2 (Sub-Header Slot) -->
+        <div id="sub-header-slot" class="w-full max-w-xl mx-auto h-[3px]"></div>
+    </header>
+
+    <!-- Main Container where screens will mount -->
+    <main id="global-main" class="flex-1 flex flex-col justify-center items-center overflow-hidden px-4 py-4 relative z-10 w-full">
+        <div id="app-container" class="w-full max-w-2xl mx-auto w-full">
+            <!-- Questions mount here dynamically -->
+        </div>
+    </main>
+
+    <!-- Reusable Global Quiz Footer Component -->
+    <footer id="quiz-footer" class="w-full bg-[#070708] border-t border-white/10 pb-4 pt-4 px-6 relative z-30">
+        <div class="max-w-xl mx-auto w-full flex flex-col gap-4">
+            <!-- Fixed/Sticky CTA Button -->
+            <button type="button" id="footer-cta-btn" onclick="nextStep()" class="w-full py-4 rounded-full bg-[#C8A96A] text-[#FFFFFF] font-sans font-black text-sm tracking-widest uppercase hover:bg-[#DBC086] transition-all duration-200 text-center shadow-lg active:scale-95 duration-150">
+                AVANTI
+            </button>
+            
+            <!-- Standard subtle legal and trust links -->
+            <div class="flex items-center justify-between text-[10px] text-gray-500 font-sans tracking-wide">
+                <a href="#" class="hover:text-[#C8A96A] transition-colors">Termini & Condizioni</a>
+                <span class="text-white/10">|</span>
+                <a href="#" class="hover:text-[#C8A96A] transition-colors">Privacy Policy</a>
+                <span class="text-white/10">|</span>
+                <div class="flex items-center gap-1 text-[#C8A96A] font-bold">
+                    <i class="fa-solid fa-lock text-[8px]"></i>
+                    <span>SSL Garanzia 100%</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Leonard Calisthenics Modal removed: Refactored to inline interstitial step -->
+
+    <!-- Embedded Javascript with Questionnaire Config & State Machine -->
+    <script>
+        // Supabase Configuration
+        const SUPABASE_URL = "https://kjzvwkzgvfkzxcxhjnad.supabase.co";
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtqenZ3a3pndmZrenhjeGhqbmFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0MjcxNjcsImV4cCI6MjA5OTAwMzE2N30.U2zlOpwN19b74eCkuKRpfptUozMQ6r6k581jFhjh5jU";
+
+        let supabaseClient = null;
+        
+        // Leonard Calisthenics Exercise Variable
+        const LEONARD_EXERCISE_IMG = "assets/leonardo_plank.png";
+        const LEONARD_FULLBODY_IMG = "assets/leonardo_forward.png";
+        const LEONARD_FLEXIBILITY_IMG = "assets/leonardo_weird_pose.png";
+        const LEONARD_RESULTS_IMG = "assets/leonardo_tricep_flex.png";
+        const LEONARD_HYDRATION_IMG = "assets/leonardo_grapes.png";
+        
+        // Target Zone Split-Screen Assets
+        const TARGET_ASSETS = {
+            base: "assets/leonardo_base.png",
+            pecs: "assets/leonardo_pecs.png",
+            abs: "assets/leonardo_abs.png",
+            legs: "assets/leonardo_legs.png",
+            fullbody: "assets/leonardo_fullbody.png"
+        };
+
+        // Preload Target Zone Assets to prevent flickering
+        Object.values(TARGET_ASSETS).forEach(src => {
+            const img = new Image();
+            img.src = src;
+        });
+        try {
+            if (typeof window.supabase !== 'undefined' && SUPABASE_URL && SUPABASE_ANON_KEY) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        } catch (err) {
+            console.error("Errore client database Supabase:", err);
+        }
+
+        // Structured 30-Step Italian Onboarding Questionnaire (Photos removed)
+        const QUESTIONS = [
+            // FASE 1: PROFILO FISIOLOGICO E CORPORATURA
+            {
+                id: 1,
+                phase: "FASE 1: PROFILO FISIOLOGICO E CORPORATURA",
+                name: "gender",
+                type: "single",
+                title: "Qual è il tuo sesso biologico?",
+                options: [
+                    { value: "male", label: "Uomo", icon: "fa-mars" },
+                    { value: "female", label: "Donna", icon: "fa-venus" },
+                    { value: "unspecified", label: "Preferisco non specificare", icon: "fa-genderless" }
+                ]
+            },
+            {
+                id: 2,
+                phase: "FASE 1: PROFILO FISIOLOGICO E CORPORATURA",
+                name: "age",
+                type: "input-age",
+                title: "Quanti anni hai?",
+                description: "Inserisci la tua età in anni per calcolare il metabolismo basale.",
+                placeholder: "es. 28"
+            },
+            {
+                id: 3,
+                phase: "FASE 1: PROFILO FISIOLOGICO E CORPORATURA",
+                name: "height",
+                type: "input-height",
+                title: "Qual è la tua altezza?",
+                description: "Inserisci la tua altezza in centimetri (cm).",
+                placeholder: "es. 178"
+            },
+            {
+                id: 4,
+                phase: "FASE 1: PROFILO FISIOLOGICO E CORPORATURA",
+                name: "weight",
+                type: "input-weight",
+                title: "Qual è il tuo peso attuale?",
+                description: "Inserisci il tuo peso attuale in chilogrammi (kg).",
+                placeholder: "es. 74"
+            },
+            {
+                id: 5,
+                phase: "FASE 1: PROFILO FISIOLOGICO E CORPORATURA",
+                name: "goal_weight",
+                type: "input-goal-weight",
+                title: "Qual è il tuo peso obiettivo?",
+                description: "Inserisci il peso target che desideri raggiungere in chilogrammi (kg).",
+                placeholder: "es. 70"
+            },
+            {
+                id: 6,
+                phase: "FASE 1: PROFILO FISIOLOGICO E CORPORATURA",
+                name: "target_zone",
+                type: "target-zone-grid",
+                title: "Seleziona le zone muscolari che desideri sviluppare",
+                options: [
+                    { value: "pecs", label: "Spalle e Petto" },
+                    { value: "abs", label: "Addome e Core" },
+                    { value: "legs", label: "Gambe e Glutei" },
+                    { value: "fullbody", label: "Tutto il Corpo" }
+                ]
+            },
+            {
+                id: 7,
+                phase: "FASE 1: PROFILO FISIOLOGICO E CORPORATURA",
+                name: "ideal_build",
+                type: "image-cards",
+                title: "Qual è il tuo obiettivo fisico ideale?",
+                description: "Visualizza il tuo obiettivo per rimanere motivato e costante",
+                options: [
+                    { value: "lean", label: "Snello e Agile", image: "assets/leonardo_small.png" },
+                    { value: "athletic", label: "Atletico e Definito", image: "assets/leonardo_athletic.png" },
+                    { value: "bulky", label: "Muscoloso e Imponente", image: "assets/leonardo_ripped.png" }
+                ]
+            },
+            // FASE 2: LIVELLO DI FORZA E BIOMECCANICA
+            {
+                id: 8,
+                phase: "FASE 2: LIVELLO DI FORZA E BIOMECCANICA",
+                name: "pushups_count",
+                type: "single",
+                title: "Quanti piegamenti (push-up) riesci a fare di fila con forma perfetta?",
+                options: [
+                    { value: "0", label: "Nessuno" },
+                    { value: "1-5", label: "1-5" },
+                    { value: "6-15", label: "6-15" },
+                    { value: "16-25", label: "16-25" },
+                    { value: "25+", label: "25+" }
+                ]
+            },
+            {
+                id: 9,
+                phase: "FASE 2: LIVELLO DI FORZA E BIOMECCANICA",
+                name: "pushups_variation",
+                type: "single",
+                title: "Qual è la variante di piegamenti più difficile che riesci a eseguire per 5 ripetizioni pulite?",
+                options: [
+                    { value: "wall", label: "Piegamenti al muro" },
+                    { value: "inclined", label: "Piegamenti inclinati" },
+                    { value: "standard", label: "Piegamenti standard" },
+                    { value: "declined", label: "Piegamenti declinati" },
+                    { value: "one_arm", label: "Piegamenti a una mano" }
+                ]
+            },
+            {
+                id: 10,
+                phase: "FASE 2: LIVELLO DI FORZA E BIOMECCANICA",
+                name: "pullups_count",
+                type: "single",
+                title: "Riesci a eseguire delle trazioni alla sbarra (pull-up)?",
+                options: [
+                    { value: "none", label: "No / Non ho una sbarra" },
+                    { value: "assisted", label: "Solo assistite con elastico" },
+                    { value: "1-5", label: "Da 1 a 5 pulite" },
+                    { value: "6-12", label: "Da 6 a 12 pulite" },
+                    { value: "12+", label: "12+ dominando il peso" }
+                ]
+            },
+            {
+                id: 11,
+                phase: "FASE 2: LIVELLO DI FORZA E BIOMECCANICA",
+                name: "dips_count",
+                type: "single",
+                title: "Riesci a eseguire dei dip alle parallele?",
+                options: [
+                    { value: "none", label: "No" },
+                    { value: "assisted", label: "Solo assistiti" },
+                    { value: "1-5", label: "Da 1 a 5 ripetizioni" },
+                    { value: "5+", label: "5+ ripetizioni pulite" }
+                ]
+            },
+            {
+                id: 12,
+                phase: "FASE 2: LIVELLO DI FORZA E BIOMECCANICA",
+                name: "plank_time",
+                type: "single",
+                title: "Quanto riesci a mantenere una posizione di plank addominale?",
+                options: [
+                    { value: "under_30s", label: "Meno di 30 secondi" },
+                    { value: "30-60s", label: "30-60 secondi" },
+                    { value: "1-2m", label: "1-2 minuti" },
+                    { value: "over_2m", label: "Più di 2 minuti" }
+                ]
+            },
+            {
+                id: 13,
+                phase: "FASE 2: LIVELLO DI FORZA E BIOMECCANICA",
+                name: "flexibility",
+                type: "single",
+                title: "Come valuti la tua attuale flessibilità articolare?",
+                options: [
+                    { value: "stiff", label: "Molto rigido" },
+                    { value: "average", label: "Nella media" },
+                    { value: "flexible", label: "Molto flessibile e mobile" }
+                ]
+            },
+            {
+                id: 14,
+                phase: "FASE 2: LIVELLO DI FORZA E BIOMECCANICA",
+                name: "joint_pain",
+                type: "single",
+                title: "Soffri o hai sofferto di dolori articolari frequenti (polsi, spalle, ginocchia)?",
+                options: [
+                    { value: "often", label: "Sì, spesso" },
+                    { value: "heavy_effort", label: "Solo sotto sforzo intenso" },
+                    { value: "never", label: "No, mai" }
+                ]
+            },
+            // FASE 3: STILE DI VITA ED ABITUDINI
+            {
+                id: 15,
+                phase: "FASE 3: STILE DI VITA ED ABITUDINI",
+                name: "workout_frequency",
+                type: "single",
+                title: "Con quale frequenza ti alleni attualmente?",
+                options: [
+                    { value: "inactive", label: "Sono completamente inattivo" },
+                    { value: "rarely", label: "In modo discontinuo / Raramente" },
+                    { value: "1-2_week", label: "1-2 volte a settimana" },
+                    { value: "3_plus_week", label: "3+ volte a settimana" }
+                ]
+            },
+            {
+                id: 16,
+                phase: "FASE 3: STILE DI VITA ED ABITUDINI",
+                name: "workout_environment",
+                type: "single",
+                title: "Qual è il tuo ambiente di allenamento preferito?",
+                options: [
+                    { value: "home_no_equip", label: "A casa senza attrezzi" },
+                    { value: "home_equip", label: "A casa con piccoli attrezzi" },
+                    { value: "outdoor", label: "All'aperto / Parco calisthenics" },
+                    { value: "gym", label: "In palestra" }
+                ]
+            },
+            {
+                id: 17,
+                phase: "FASE 3: STILE DI VITA ED ABITUDINI",
+                name: "session_duration",
+                type: "single",
+                title: "Quanti minuti riesci a dedicare a una sessione di allenamento?",
+                options: [
+                    { value: "max_15m", label: "Massimo 15 minuti" },
+                    { value: "about_30m", label: "Circa 30 minuti" },
+                    { value: "45-60m", label: "45-60 minuti" }
+                ]
+            },
+            {
+                id: 18,
+                phase: "FASE 3: STILE DI VITA ED ABITUDINI",
+                name: "job_activity",
+                type: "single",
+                title: "Qual è la tua professione o attività quotidiana principale?",
+                options: [
+                    { value: "sedentary", label: "Sedentaria da ufficio" },
+                    { value: "moderate", label: "Moderatamente attiva" },
+                    { value: "heavy", label: "Fisicamente pesante / Sempre in piedi" }
+                ]
+            },
+            {
+                id: 19,
+                phase: "FASE 3: STILE DI VITA ED ABITUDINI",
+                name: "sleep_hours",
+                type: "single",
+                title: "Quante ore dormi mediamente a notte?",
+                options: [
+                    { value: "under_6h", label: "Meno di 6 ore" },
+                    { value: "6-8h", label: "Da 6 a 8 ore" },
+                    { value: "over_8h", label: "Più di 8 ore" }
+                ]
+            },
+            {
+                id: 20,
+                phase: "FASE 3: STILE DI VITA ED ABITUDINI",
+                name: "stress_level",
+                type: "single",
+                title: "Come valuteresti il tuo livello di stress quotidiano?",
+                options: [
+                    { value: "low", label: "Basso e gestibile" },
+                    { value: "moderate", label: "Moderato" },
+                    { value: "high", label: "Molto alto" }
+                ]
+            },
+            {
+                id: 21,
+                phase: "FASE 3: STILE DI VITA ED ABITUDINI",
+                name: "energy_crashes",
+                type: "single",
+                title: "Sperimenti cali di energia o stanchezza durante il giorno?",
+                options: [
+                    { value: "afternoon", label: "Sì, nel pomeriggio" },
+                    { value: "after_meals", label: "Sì, subito dopo i pasti" },
+                    { value: "stable", label: "No, energia costante" }
+                ]
+            },
+            // FASE 4: ABITUDINI ALIMENTARI
+            {
+                id: 22,
+                phase: "FASE 4: ABITUDINI ALIMENTARI",
+                name: "diet_style",
+                type: "single",
+                title: "Qual è il tuo stile alimentare preferito o attuale?",
+                options: [
+                    { value: "balanced", label: "Bilanciata" },
+                    { value: "keto", label: "Chetogenica" },
+                    { value: "vegan", label: "Vegana" },
+                    { value: "vegetarian", label: "Vegetariana" },
+                    { value: "paleo", label: "Paleo" },
+                    { value: "mediterranean", label: "Dieta Mediterranea" }
+                ]
+            },
+            {
+                id: 23,
+                phase: "FASE 4: ABITUDINI ALIMENTARI",
+                name: "meals_count",
+                type: "single",
+                title: "Quanti pasti completi consumi solitamente al giorno?",
+                options: [
+                    { value: "2", label: "2 pasti" },
+                    { value: "3", label: "3 pasti" },
+                    { value: "4_plus", label: "4 o più pasti" },
+                    { value: "fasting", label: "Seguo il digiuno intermittente" }
+                ]
+            },
+            {
+                id: 24,
+                phase: "FASE 4: ABITUDINI ALIMENTARI",
+                name: "intolerances",
+                type: "single",
+                title: "Hai intolleranze alimentari diagnosticate o sospette?",
+                options: [
+                    { value: "none", label: "Nessuna" },
+                    { value: "gluten", label: "Glutine" },
+                    { value: "lactose", label: "Lattosio" },
+                    { value: "nuts", label: "Frutta a guscio" },
+                    { value: "other", label: "Altro" }
+                ]
+            },
+            {
+                id: 25,
+                phase: "FASE 4: ABITUDINI ALIMENTARI",
+                name: "sweets_frequency",
+                type: "single",
+                title: "Quanto spesso consumi dolci o snack confezionati fuori pasto?",
+                options: [
+                    { value: "never", label: "Quasi mai" },
+                    { value: "1-2_week", label: "1-2 volte a settimana" },
+                    { value: "daily", label: "Ogni giorno" }
+                ]
+            },
+            {
+                id: 26,
+                phase: "FASE 4: ABITUDINI ALIMENTARI",
+                name: "stimulants_count",
+                type: "single",
+                title: "Quanti caffè o bevande stimolanti bevi al giorno?",
+                options: [
+                    { value: "0", label: "Nessuno" },
+                    { value: "1-2", label: "1-2 tazze" },
+                    { value: "3_plus", label: "3 o più tazzine" }
+                ]
+            },
+            {
+                id: 27,
+                phase: "FASE 4: ABITUDINI ALIMENTARI",
+                name: "water_intake",
+                type: "single",
+                title: "Quanta acqua bevi mediamente ogni giorno?",
+                options: [
+                    { value: "under_1l", label: "Meno di 1 litro" },
+                    { value: "1-2l", label: "Tra 1 e 2 litri" },
+                    { value: "over_2l", label: "Più di 2 litri" }
+                ]
+            },
+            // FASE 5: FOCUS MENTALE ED IMPEGNO
+            {
+                id: 28,
+                phase: "FASE 5: FOCUS MENTALE ED IMPEGNO",
+                name: "motivation",
+                type: "single",
+                title: "Qual è la tua principale fonte di motivazione interna?",
+                options: [
+                    { value: "health", label: "Migliorare la mia salute e longevità" },
+                    { value: "aesthetics", label: "Sentirmi sicuro del mio aspetto fisico" },
+                    { value: "strength", label: "Sbloccare forza e abilità atletiche" }
+                ]
+            },
+            {
+                id: 29,
+                phase: "FASE 5: FOCUS MENTALE ED IMPEGNO",
+                name: "timeframe",
+                type: "single",
+                title: "In quanto tempo desideri vedere i primi cambiamenti fisici visibili?",
+                options: [
+                    { value: "4_weeks", label: "In 4 settimane (Piano Rapido)" },
+                    { value: "12_weeks", label: "In 12 settimane (Piano Sostenibile)" },
+                    { value: "over_12_weeks", label: "Più di 12 settimane" }
+                ]
+            },
+            {
+                id: 30,
+                phase: "FASE 5: FOCUS MENTALE ED IMPEGNO",
+                name: "email",
+                type: "email",
+                title: "Inserisci il tuo indirizzo email per salvare il profilo e calcolare il tuo piano personalizzato",
+                description: "Nessuno spam. Riceverai i dettagli completi del tuo piano personalizzato.",
+                placeholder: "inserisci la tua email qui...",
+                buttonText: "Genera il Mio Piano MeMigliore"
+            }
+        ];
+
+        // Start directly at the first question
+        let currentStepIndex = 0;
+        let currentScreen = "question"; // "question", "disclaimer", "somatic", "expert"
+        const userAnswers = {};
+
+        window.onload = function() {
+            renderStep();
+        };
+
+        // Transition Navigation
+        function prevStep() {
+            if (currentScreen === "disclaimer") {
+                currentScreen = "question";
+                currentStepIndex = 1; // back to Step 2 (age)
+                renderStep();
+                return;
+            }
+            if (currentScreen === "somatic") {
+                currentScreen = "question";
+                currentStepIndex = 4; // back to Step 5 (goal_weight)
+                renderStep();
+                return;
+            }
+            if (currentScreen === "expert") {
+                currentScreen = "question";
+                currentStepIndex = 13; // back to Step 14 (joint_pain)
+                renderStep();
+                return;
+            }
+            if (currentScreen === "educational") {
+                currentScreen = "question";
+                currentStepIndex = 11; // back to Step 12 (plank_time)
+                renderStep();
+                return;
+            }
+            if (currentScreen === "flexibility_edu") {
+                currentScreen = "question";
+                currentStepIndex = 12; // back to Step 13 (flexibility)
+                renderStep();
+                return;
+            }
+            if (currentScreen === "results_edu") {
+                currentScreen = "question";
+                currentStepIndex = 16; // back to Step 17 (session_duration)
+                renderStep();
+                return;
+            }
+            if (currentScreen === "hydration_edu") {
+                currentScreen = "question";
+                currentStepIndex = 26; // back to Step 27 (water_intake)
+                renderStep();
+                return;
+            }
+
+            // Detect transition screen fallbacks
+            if (currentStepIndex === 2) {
+                currentScreen = "disclaimer";
+                renderStep();
+                return;
+            }
+            if (currentStepIndex === 12 && currentScreen === "question") {
+                // If they are on Step 13 and click Indietro, go to the educational step
+                currentScreen = "educational";
+                renderStep();
+                return;
+            }
+            if (currentStepIndex === 5) {
+                currentScreen = "somatic";
+                renderStep();
+                return;
+            }
+            if (currentStepIndex === 14) {
+                currentScreen = "expert";
+                renderStep();
+                return;
+            }
+            if (currentStepIndex === 17 && currentScreen === "question") {
+                currentScreen = "results_edu";
+                renderStep();
+                return;
+            }
+            if (currentStepIndex === 27 && currentScreen === "question") {
+                currentScreen = "hydration_edu";
+                renderStep();
+                return;
+            }
+
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                renderStep();
+            } else if (currentStepIndex === 0) {
+                // Go back to the home page separate link (support file:// fallback)
+                if (window.location.protocol === 'file:') {
+                    window.location.href = 'index.html';
+                } else {
+                    window.location.href = '/';
+                }
+            }
+        }
+
+        function nextStep() {
+            if (currentScreen === "educational") return dismissEducational();
+            if (currentScreen === "disclaimer") return dismissDisclaimer();
+            if (currentScreen === "somatic") return dismissSomatic();
+            if (currentScreen === "expert") return dismissExpert();
+            if (currentScreen === "flexibility_edu") return dismissFlexibilityEdu();
+            if (currentScreen === "results_edu") return dismissResultsEdu();
+            if (currentScreen === "hydration_edu") return dismissHydrationEdu();
+
+            const step = QUESTIONS[currentStepIndex];
+            
+            // Input Validation
+            if (step.type.startsWith('input-')) {
+                const inputEl = document.getElementById('input-val');
+                const val = parseFloat(inputEl.value);
+                const errorEl = document.getElementById('input-error');
+                errorEl.innerText = "";
+
+                if (isNaN(val)) {
+                    errorEl.innerText = "Inserisci un valore numerico valido.";
+                    return;
+                }
+
+                if (step.type === 'input-height') {
+                    if (val < 90 || val > 243) {
+                        errorEl.innerText = "L'altezza deve essere compresa tra 90 e 243 cm.";
+                        return;
+                    }
+                } else if (step.type === 'input-weight' || step.type === 'input-goal-weight') {
+                    if (val < 25 || val > 300) {
+                        errorEl.innerText = "Il peso deve essere compreso tra 25 e 300 kg.";
+                        return;
+                    }
+                } else if (step.type === 'input-age') {
+                    if (val < 18 || val > 120) {
+                        errorEl.innerText = "L'età inserita deve essere compresa tra 18 e 120 anni.";
+                        return;
+                    }
+                }
+
+                userAnswers[step.name] = val;
+            } else if (step.type === 'email') {
+                const inputEl = document.getElementById('email-val');
+                const val = inputEl.value.trim();
+                const errorEl = document.getElementById('email-error');
+                errorEl.innerText = "";
+
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!val || !emailRegex.test(val)) {
+                    errorEl.innerText = "Inserisci un indirizzo email valido.";
+                    return;
+                }
+
+                userAnswers[step.name] = val;
+                submitQuizLeads(); // Starts loader and redirects to /results
+                return;
+            } else if (step.type === 'single' || step.type === 'grid-icons') {
+                // Choice validation
+                if (userAnswers[step.name] === undefined) {
+                    const errorEl = document.getElementById('quiz-error');
+                    if (errorEl) {
+                        errorEl.innerText = "Seleziona un'opzione per continuare.";
+                    }
+                    return;
+                }
+            } else if (step.type === 'target-zone-grid') {
+                const zones = userAnswers[step.name];
+                if (!zones || zones.length === 0) {
+                    return; // Button is disabled visually, but block JS to be safe
+                }
+            }
+
+            // Intercept standard input steps for transitions
+            if (currentStepIndex === 1) {
+                // Completed Step 2 (age) -> show Disclaimer Modal
+                currentScreen = "disclaimer";
+                renderStep();
+                return;
+            }
+
+            if (currentStepIndex === 11) {
+                // Completed Step 12 (plank_time) -> show Inline Calisthenics Educational Step
+                currentScreen = "educational";
+                renderStep();
+                return;
+            }
+
+            if (currentStepIndex === 4) {
+                // Completed Step 5 (goal_weight) -> show Somatic Diagnosis
+                currentScreen = "somatic";
+                renderStep();
+                return;
+            }
+
+            if (currentStepIndex === 12) {
+                // Completed Step 13 (flexibility) -> show Flexibility Educational
+                currentScreen = "flexibility_edu";
+                renderStep();
+                return;
+            }
+
+            if (currentStepIndex === 13) {
+                // Completed Step 14 (joint_pain) -> show Expert Verification
+                currentScreen = "expert";
+                renderStep();
+                return;
+            }
+
+            if (currentStepIndex === 16) {
+                // Completed Step 17 (session_duration) -> show Results Edu
+                currentScreen = "results_edu";
+                renderStep();
+                return;
+            }
+            
+            if (currentStepIndex === 26) {
+                // Completed Step 27 (water_intake) -> show Hydration Edu
+                currentScreen = "hydration_edu";
+                renderStep();
+                return;
+            }
+
+            // Move Forward
+            currentStepIndex++;
+            if (currentStepIndex < QUESTIONS.length) {
+                renderStep();
+            }
+        }
+
+        function selectSingleOption(name, value) {
+            userAnswers[name] = value;
+            renderStep(false); // Redraw instantly without exit animation
+            setTimeout(() => {
+                nextStep(); // Advance after small delay (triggers normal GSAP transition)
+            }, 300);
+        }
+
+        function selectImageCardOption(name, value) {
+            userAnswers[name] = value;
+            renderStep(false); // Redraw instantly and enable AVANTI button without auto-advancing
+        }
+
+        function toggleTargetZone(value) {
+            if (!userAnswers['target_zone']) userAnswers['target_zone'] = [];
+            const zones = userAnswers['target_zone'];
+            
+            if (value === 'fullbody') {
+                if (zones.includes('fullbody')) {
+                    userAnswers['target_zone'] = [];
+                } else {
+                    userAnswers['target_zone'] = ['fullbody'];
+                }
+            } else {
+                if (zones.includes('fullbody')) {
+                    zones.splice(zones.indexOf('fullbody'), 1);
+                }
+                const idx = zones.indexOf(value);
+                if (idx > -1) {
+                    zones.splice(idx, 1);
+                } else {
+                    zones.push(value);
+                }
+            }
+            
+            // Directly manipulate DOM elements to preserve smooth CSS opacity transitions without replacing HTML
+            const step = QUESTIONS.find(q => q.name === 'target_zone');
+            
+            step.options.forEach(opt => {
+                const btn = document.getElementById(`tz-btn-${opt.value}`);
+                if (!btn) return;
+                const isSelected = userAnswers['target_zone'].includes(opt.value);
+                if (isSelected) {
+                    btn.className = "tz-btn w-full flex flex-col items-center justify-center p-4 rounded-xl border border-brandGold bg-brandGold/5 text-brandGold font-medium active-card-glow transition-all duration-300 relative group";
+                } else {
+                    btn.className = "tz-btn w-full flex flex-col items-center justify-center p-4 rounded-xl border border-white/5 bg-brandCard hover:bg-white/5 hover:border-white/10 text-gray-300 transition-all duration-300 relative group";
+                }
+
+                const check = document.getElementById(`tz-check-${opt.value}`);
+                if (check) {
+                    check.style.opacity = isSelected ? "1" : "0";
+                    check.style.transform = isSelected ? "scale(1)" : "scale(0.8)";
+                }
+            });
+
+            // Update CTA state
+            const footerBtn = document.getElementById('footer-cta-btn');
+            if (footerBtn) {
+                if (userAnswers['target_zone'].length > 0) {
+                    footerBtn.classList.remove('opacity-50', 'pointer-events-none');
+                } else {
+                    footerBtn.classList.add('opacity-50', 'pointer-events-none');
+                }
+            }
+        }
+
+        // Custom HTML template renderers for transitional slides
+        function getDisclaimerScreenHtml() {
+            return `
+                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 text-center bg-[#121214] w-full">
+                    <svg width="48" height="32" viewBox="0 0 3 2" class="mx-auto mb-6 rounded shadow-md border border-white/10 select-none">
+                        <rect width="1" height="2" fill="#009246"/>
+                        <rect x="1" width="1" height="2" fill="#F1F2F1"/>
+                        <rect x="2" width="1" height="2" fill="#CE2B37"/>
+                    </svg>
+                    <h3 class="font-serif font-medium text-2xl text-white leading-tight mb-4">Sei un buon candidato?</h3>
+                    <p class="text-gray-300 text-sm font-sans font-light leading-relaxed">
+                        MeMigliore è sviluppato ed ottimizzato principalmente per la cultura, le tradizioni culinarie, il patrimonio e le abitudini alimentari italiane. Un utente non italiano può comunque utilizzare ed apprezzare il servizio, ma potrebbe trovare alcune indicazioni fortemente legate allo stile di vita e alla tradizione gastronomica italiana.
+                    </p>
+                </div>
+            `;
+        }
+
+        function dismissDisclaimer() {
+            currentScreen = "question";
+            currentStepIndex = 2; // Step 3 (height)
+            renderStep();
+        }
+
+        // Leonard Calisthenics Educational Step Controls
+        function getEducationalScreenHtml() {
+            return `
+                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 bg-[#121214] w-full">
+                    <div class="space-y-2 mb-3">
+                        <h2 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight text-center">
+                            Il Calisthenics è un'opzione semplice ed efficace!
+                        </h2>
+                        <div class="text-gray-300 text-sm font-sans font-light leading-relaxed space-y-2 text-center">
+                            <p>È un tipo di allenamento che <strong class="text-white font-bold text-[#C8A96A]">usa il tuo peso corporeo</strong>.</p>
+                            <p>Ti aiuteremo a <strong class="text-white font-bold text-[#C8A96A]">tornare in forma da casa, senza alcuna attrezzatura</strong>!</p>
+                        </div>
+                    </div>
+                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden bg-[#121214] border border-[#C8A96A]/30 shadow-xl relative">
+                        <img src="${LEONARD_EXERCISE_IMG}" alt="Leonard Exercise" class="w-full h-full object-contain p-2">
+                    </div>
+                </div>
+            `;
+        }
+
+        function dismissEducational() {
+            currentScreen = "question";
+            currentStepIndex = 12; // Advance to Step 13 (flexibility)
+            renderStep();
+        }
+
+        function getSomaticScreenHtml() {
+            const idealBuild = userAnswers.ideal_build || 'athletic';
+            let somaticType = "Mesomorfo";
+            let somaticDesc = "";
+            let somaticTraits = [];
+
+            if (idealBuild === 'lean') {
+                somaticType = "Ectomorfo";
+                somaticDesc = "Struttura naturalmente snella, metabolismo estremamente veloce e percentuale di grasso corporeo innatamente bassa. Hai arti lunghi e clavicole strette. Il tuo corpo tende a consumare calorie rapidamente.";
+                somaticTraits = [
+                    "Metabolismo accelerato",
+                    "Difficoltà ad accumulare grasso",
+                    "Richiede focus su ipertrofia e surplus calorico pulito"
+                ];
+            } else if (idealBuild === 'bulky') {
+                somaticType = "Endomorfo";
+                somaticDesc = "Struttura robusta con ottima propensione allo sviluppo di forza e volume muscolare. Il metabolismo è più controllato ed efficiente. Hai un'eccellente capacità di spinta.";
+                somaticTraits = [
+                    "Grande capacità di accumulo di forza",
+                    "Fibre muscolari orientate alla potenza",
+                    "Richiede controllo preciso dei carboidrati e alta intensità"
+                ];
+            } else {
+                somaticType = "Mesomorfo";
+                somaticDesc = "La struttura ideale per il calisthenics: spalle larghe, vita stretta e naturale predisposizione allo sviluppo muscolare abbinato ad un'ottima perdita di grasso. Rispondi in tempi rapidissimi alla ricomposizione corporea.";
+                somaticTraits = [
+                    "Struttura simmetrica naturale",
+                    "Ottimo rapporto forza/peso",
+                    "Massima efficacia nella ricomposizione corporea"
+                ];
+            }
+
+            const traitsHtml = somaticTraits.map(t => `
+                <li class="flex items-start text-xs text-gray-300 font-light">
+                    <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5"></i>
+                    <span>${t}</span>
+                </li>
+            `).join('');
+
+            return `
+                <div class="w-full max-w-4xl mx-auto flex flex-col md:flex-row items-center md:items-stretch justify-center gap-4 md:gap-8">
+                    <!-- Existing Somatic Card (Left on Desktop, Bottom on Mobile) -->
+                    <div class="glass-card p-4 sm:p-6 rounded-xl w-full max-w-xl md:w-3/5 border border-brandGold/20 bg-[#121214] order-2 md:order-1 flex flex-col">
+                        <div class="text-center mb-4">
+                            <span class="text-brandGold font-serif italic text-xs tracking-widest uppercase block mb-1">Diagnosi Biometrica</span>
+                            <h3 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight">Analisi del Tipo Somatico</h3>
+                        </div>
+                        
+                        <div class="bg-brandDark border border-brandBorder rounded-lg p-4 mb-4 flex-grow">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="h-10 w-10 rounded-full bg-brandGold/5 border border-brandGold/20 flex items-center justify-center text-brandGold">
+                                    <i class="fa-solid fa-dna text-sm"></i>
+                                </div>
+                                <div>
+                                    <span class="text-gray-500 text-[10px] uppercase tracking-wider block">Profilo Rilevato</span>
+                                    <span class="text-white font-serif italic font-bold text-base">${somaticType}</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 leading-relaxed font-light mb-3">${somaticDesc}</p>
+                            
+                            <ul class="space-y-1 border-t border-brandBorder pt-3">
+                                ${traitsHtml}
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Leonard Full Body Photo (Right on Desktop, Top on Mobile) -->
+                    <div class="w-full max-w-xs md:w-2/5 flex items-center justify-center order-1 md:order-2">
+                        <div class="max-w-[280px] sm:max-w-[320px] max-h-[35vh] mx-auto w-full relative flex items-center justify-center">
+                            <!-- Subtle shadow blending for Obsidian theme -->
+                            <div class="absolute inset-0 bg-[#070708]/40 rounded-[2rem] blur-xl opacity-70"></div>
+                            <img src="${LEONARD_FULLBODY_IMG}" alt="Leonard Somatic Profile" class="w-auto h-full max-h-[35vh] object-contain relative z-10 drop-shadow-2xl mx-auto">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function dismissSomatic() {
+            currentScreen = "question";
+            currentStepIndex = 5; // Step 6 (target_zone)
+            renderStep();
+        }
+
+        function getExpertScreenHtml() {
+            return `
+                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 bg-[#121214] text-center w-full">
+                    <div class="h-16 w-16 rounded-full bg-brandGold/5 border border-brandGold/20 text-brandGold flex items-center justify-center text-3xl mx-auto mb-6">
+                        <i class="fa-solid fa-certificate"></i>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <span class="text-brandGold font-serif italic text-xs tracking-widest uppercase block mb-1.5">Approvazione Tecnica</span>
+                        <h3 class="font-serif font-medium text-2xl text-white leading-tight">Certificazione del Livello di Forza</h3>
+                    </div>
+
+                    <div class="bg-brandDark border border-brandBorder rounded-lg p-5 mb-8 text-left w-full mx-auto">
+                        <div class="flex items-center gap-3.5 mb-4">
+                            <div class="h-11 w-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-brandGold text-xs font-black font-serif italic shadow-md">
+                                CPT
+                            </div>
+                            <div>
+                                <h5 class="text-xs font-bold text-white uppercase tracking-wider">Dr. Matteo Bianchi</h5>
+                                <p class="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Direttore Tecnico & Certified Personal Trainer (NASM-CPT)</p>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 leading-relaxed font-light">
+                            "Le risposte fornite in Fase 2 tracciano un profilo di forza coerente con i pattern motori standard. Abbiamo calibrato i parametri di volume e intensità per i tuoi pull-up, push-up e dip per garantire una progressione sicura e prevenire infortuni articolari."
+                        </p>
+                    </div>
+
+                </div>
+            `;
+        }
+
+        function dismissExpert() {
+            currentScreen = "question";
+            currentStepIndex = 14; // Step 15 (workout_frequency)
+            renderStep();
+        }
+
+        function getFlexibilityEduScreenHtml() {
+            return `
+                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 bg-[#121214] w-full">
+                    <div class="space-y-2 mb-3">
+                        <h2 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight text-center">
+                            Migliorare la flessibilità è più facile di quanto pensi!
+                        </h2>
+                        <div class="text-gray-300 text-sm font-sans font-light leading-relaxed space-y-2 text-center">
+                            <p>Gli esercizi a corpo libero sono perfetti per <strong class="text-white font-bold text-[#C8A96A]">sciogliere le articolazioni</strong> e <strong class="text-white font-bold text-[#C8A96A]">aumentare la mobilità</strong>.</p>
+                            <p>Ti aiuteremo a <strong class="text-white font-bold text-[#C8A96A]">ritrovare agilità e prevenire fastidi</strong>, un giorno alla volta!</p>
+                        </div>
+                    </div>
+                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden bg-[#121214] border border-[#C8A96A]/30 shadow-xl relative">
+                        <img src="${LEONARD_FLEXIBILITY_IMG}" alt="Leonard Flexibility" class="w-full h-full object-contain p-2">
+                    </div>
+                </div>
+            `;
+        }
+
+        function dismissFlexibilityEdu() {
+            currentScreen = "question";
+            currentStepIndex = 13; // Advance to Step 14 (joint_pain)
+            renderStep();
+        }
+
+        function getResultsEduScreenHtml() {
+            return `
+                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 bg-[#121214] w-full">
+                    <div class="space-y-2 mb-3">
+                        <h2 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight text-center">
+                            Ottieni risultati straordinari con il nostro piano
+                        </h2>
+                        <div class="text-gray-300 text-sm font-sans font-light leading-relaxed space-y-2 text-center">
+                            <p>I nostri allenamenti a corpo libero sono semplici, divertenti e perfetti anche per le agende più fitte.</p>
+                            <p>Adatteremo il piano al tuo <strong class="text-white font-bold text-[#C8A96A]">livello di forma fisica attuale</strong> per aiutarti a raggiungere il tuo obiettivo in modo più rapido e sicuro.</p>
+                        </div>
+                    </div>
+                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden bg-[#121214] border border-[#C8A96A]/30 shadow-xl relative">
+                        <img src="${LEONARD_RESULTS_IMG}" alt="Leonard Results" class="w-full h-full object-contain p-2">
+                    </div>
+                </div>
+            `;
+        }
+
+        function dismissResultsEdu() {
+            currentScreen = "question";
+            currentStepIndex = 17; // Advance to Step 18 (job_activity)
+            renderStep();
+        }
+
+        function getHydrationEduScreenHtml() {
+            return `
+                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 bg-[#121214] w-full">
+                    <div class="space-y-2 mb-3">
+                        <h2 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight text-center">
+                            Il segreto per risultati veloci e duraturi
+                        </h2>
+                        <div class="text-gray-300 text-sm font-sans font-light leading-relaxed space-y-2 text-center">
+                            <p>L'allenamento è solo metà del lavoro. Una <strong class="text-white font-bold text-[#C8A96A]">corretta idratazione</strong> e un'alimentazione sana sono i veri motori del tuo corpo.</p>
+                            <p>Nel tuo piano personalizzato ti forniremo consigli nutrizionali pratici per massimizzare la ricomposizione corporea.</p>
+                        </div>
+                    </div>
+                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden bg-[#121214] border border-[#C8A96A]/30 shadow-xl relative">
+                        <img src="${LEONARD_HYDRATION_IMG}" alt="Leonard Hydration" class="w-full h-full object-contain p-2">
+                    </div>
+                </div>
+            `;
+        }
+
+        function dismissHydrationEdu() {
+            currentScreen = "question";
+            currentStepIndex = 27; // Advance to Step 28 (motivation)
+            renderStep();
+        }
+
+        // Main Questionnaire Renderer
+        function renderStep(animate = true) {
+            const container = document.getElementById('app-container');
+            gsap.killTweensOf(container); // Stop any running animations
+            
+            const renderLogic = () => {
+                const globalHeader = document.getElementById('global-header');
+                const quizFooter = document.getElementById('quiz-footer');
+                const globalMain = document.getElementById('global-main');
+
+                    // Global Header and Footer are ALWAYS displayed
+                    if (globalHeader) globalHeader.style.display = 'flex';
+                    if (quizFooter) quizFooter.style.display = 'block';
+
+                    if (globalMain) {
+                        globalMain.className = "flex-1 flex flex-col justify-center items-center overflow-hidden px-4 py-4 relative z-10 w-full";
+                    }
+
+                    const containerElement = document.getElementById('app-container');
+                    if (currentScreen === "question" && QUESTIONS[currentStepIndex] && QUESTIONS[currentStepIndex].type === 'image-cards') {
+                        containerElement.className = "w-full max-w-4xl mx-auto w-full";
+                    } else {
+                        containerElement.className = "w-full max-w-2xl mx-auto w-full";
+                    }
+
+                    const footerBtn = document.getElementById('footer-cta-btn');
+                    if (footerBtn) {
+                        if (currentScreen === "question") {
+                            const step = QUESTIONS[currentStepIndex];
+                            if (step.type === 'single' || step.type === 'grid-icons') {
+                                footerBtn.style.display = 'none';
+                                footerBtn.classList.remove('opacity-50', 'pointer-events-none');
+                            } else if (step.type === 'target-zone-grid' || step.type === 'image-cards') {
+                                footerBtn.style.display = 'block';
+                                footerBtn.textContent = "AVANTI";
+                                
+                                if (step.type === 'target-zone-grid') {
+                                    const zones = userAnswers[step.name] || [];
+                                    if (zones.length > 0) {
+                                        footerBtn.classList.remove('opacity-50', 'pointer-events-none');
+                                    } else {
+                                        footerBtn.classList.add('opacity-50', 'pointer-events-none');
+                                    }
+                                } else {
+                                    if (userAnswers[step.name]) {
+                                        footerBtn.classList.remove('opacity-50', 'pointer-events-none');
+                                    } else {
+                                        footerBtn.classList.add('opacity-50', 'pointer-events-none');
+                                    }
+                                }
+                            } else {
+                                footerBtn.style.display = 'block';
+                                footerBtn.textContent = step.type === 'email' ? "GENERA IL MIO PIANO" : "AVANTI";
+                                footerBtn.classList.remove('opacity-50', 'pointer-events-none');
+                            }
+                        } else {
+                            footerBtn.style.display = 'block';
+                            footerBtn.textContent = "AVANTI";
+                            footerBtn.classList.remove('opacity-50', 'pointer-events-none');
+                        }
+                    }
+
+                    let contentHtml = "";
+                    let subHeaderHtml = "";
+
+                if (currentScreen === "question") {
+                    const progressPercentage = Math.round(((currentStepIndex + 1) / QUESTIONS.length) * 100);
+                    subHeaderHtml = `
+                        <div class="w-full h-[3px] bg-brandCard rounded-full overflow-hidden">
+                            <div class="h-full bg-brandGold transition-all duration-300" style="width: ${progressPercentage}%"></div>
+                        </div>
+                    `;
+                } else {
+                    subHeaderHtml = `
+                        <div class="w-full h-[3px] flex items-center justify-center">
+                            <div class="w-full h-[1px] bg-[#C8A96A] opacity-20"></div>
+                        </div>
+                    `;
+                }
+                
+                const subHeaderSlot = document.getElementById('sub-header-slot');
+                if (subHeaderSlot) subHeaderSlot.innerHTML = subHeaderHtml;
+
+                if (currentScreen === "disclaimer") {
+                    contentHtml = getDisclaimerScreenHtml();
+                } else if (currentScreen === "somatic") {
+                    contentHtml = getSomaticScreenHtml();
+                } else if (currentScreen === "expert") {
+                    contentHtml = getExpertScreenHtml();
+                } else if (currentScreen === "educational") {
+                    contentHtml = getEducationalScreenHtml();
+                } else if (currentScreen === "flexibility_edu") {
+                    contentHtml = getFlexibilityEduScreenHtml();
+                } else if (currentScreen === "results_edu") {
+                    contentHtml = getResultsEduScreenHtml();
+                } else if (currentScreen === "hydration_edu") {
+                    contentHtml = getHydrationEduScreenHtml();
+                } else {
+                    const step = QUESTIONS[currentStepIndex];
+
+                    const cardHeader = `
+                        <div class="text-center mb-4">
+                            <span class="text-brandGold font-serif italic text-xs tracking-widest uppercase block mb-1">${step.phase}</span>
+                            <h3 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight">${step.title}</h3>
+                            ${step.description ? `<p class="text-gray-400 text-xs sm:text-sm font-sans font-light mt-1 max-w-md mx-auto leading-relaxed">${step.description}</p>` : ''}
+                        </div>
+                    `;
+
+                    if (step.type === 'single') {
+                        const optionsHtml = step.options.map(opt => `
+                            <button onclick="selectSingleOption('${step.name}', '${opt.value}')" class="w-full text-left px-5 py-4 rounded-lg border ${userAnswers[step.name] === opt.value ? 'border-brandGold bg-brandGold/5 text-white font-medium active-card-glow' : 'border-white/5 bg-brandCard hover:bg-white/5 hover:border-white/10 text-gray-300'} transition-all duration-200 font-sans text-sm tracking-wide flex items-center">
+                                ${opt.icon ? `<i class="fa-solid ${opt.icon} text-brandGold mr-3 text-base"></i>` : ''}
+                                <span>${opt.label}</span>
+                            </button>
+                        `).join('');
+
+                        contentHtml = `
+                            
+                            <div class="glass-card p-4 sm:p-6 rounded-xl max-w-xl mx-auto bg-[#121214]">
+                                ${cardHeader}
+                                <div class="flex flex-col gap-2">
+                                    ${optionsHtml}
+                                </div>
+                                <p id="quiz-error" class="text-xs text-rose-500 font-bold mt-4 h-4 text-center"></p>
+                            </div>
+                        `;
+                    } else if (step.type === 'grid-icons') {
+                        const gridCols = step.options.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2';
+                        const optionsHtml = step.options.map(opt => `
+                            <button type="button" onclick="selectSingleOption('${step.name}', '${opt.value}')" class="flex flex-col items-center justify-center p-6 rounded-lg border ${userAnswers[step.name] === opt.value ? 'border-brandGold bg-brandGold/5 text-white active-card-glow' : 'border-white/5 bg-brandCard hover:bg-white/5 hover:border-white/10 text-gray-300'} transition-all duration-200 group text-center">
+                                <div class="h-12 w-12 rounded-full bg-white/5 border border-brandGold/10 flex items-center justify-center text-xl text-brandGold group-hover:scale-110 transition-transform mb-4">
+                                    <i class="fa-solid ${opt.icon}"></i>
+                                </div>
+                                <span class="font-sans font-medium text-xs sm:text-sm tracking-wide text-gray-200 group-hover:text-white transition-colors">${opt.label}</span>
+                            </button>
+                        `).join('');
+
+                        contentHtml = `
+                            
+                            <div class="glass-card p-4 sm:p-6 rounded-xl max-w-xl mx-auto bg-[#121214]">
+                                ${cardHeader}
+                                <div class="grid ${gridCols} gap-4">
+                                    ${optionsHtml}
+                                </div>
+                                <p id="quiz-error" class="text-xs text-rose-500 font-bold mt-4 h-4 text-center"></p>
+                            </div>
+                        `;
+                    } else if (step.type === 'image-cards') {
+                        const optionsHtml = step.options.map(opt => {
+                            const isSelected = userAnswers[step.name] === opt.value;
+                            const baseClass = isSelected 
+                                ? "w-full flex flex-col items-center justify-start rounded-xl border-2 border-[#C8A96A] bg-[#C8A96A]/5 active-card-glow transition-all duration-300 relative group overflow-hidden"
+                                : "w-full flex flex-col items-center justify-start rounded-xl border-2 border-[#1e293b] bg-[#121214] hover:border-[#C8A96A]/30 text-gray-300 transition-all duration-300 relative group overflow-hidden shadow-lg";
+                            
+                            return `
+                                <button type="button" onclick="selectImageCardOption('${step.name}', '${opt.value}')" class="${baseClass} h-[40vh] sm:h-[45vh] min-h-[180px]">
+                                    <div class="w-full h-[80%] flex flex-col items-center justify-end relative">
+                                        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#121214]/50 z-0 pointer-events-none"></div>
+                                        <img src="${opt.image}" class="h-full w-auto max-w-none object-contain object-bottom drop-shadow-2xl relative z-10" alt="${opt.label}">
+                                    </div>
+                                    <div class="w-full h-[20%] p-2 sm:p-3 bg-[#121214] z-20 flex items-center justify-center border-t border-white/5">
+                                        <span class="font-sans font-semibold text-[11px] sm:text-sm tracking-wide text-center block leading-tight ${isSelected ? 'text-[#C8A96A]' : 'text-gray-200 group-hover:text-white'} transition-colors">${opt.label}</span>
+                                    </div>
+                                </button>
+                            `;
+                        }).join('');
+
+                        contentHtml = `
+                            <div class="w-full mx-auto flex flex-col items-center justify-center gap-3 sm:gap-6 h-full">
+                                <div class="text-center w-full shrink-0">
+                                    <span class="text-[#C8A96A] font-serif italic text-[10px] sm:text-xs tracking-widest uppercase block mb-1">${step.phase}</span>
+                                    <h3 class="font-serif font-bold text-xl sm:text-3xl text-white leading-tight mb-1 sm:mb-2">${step.title}</h3>
+                                    ${step.description ? `<p class="text-gray-400 text-[11px] sm:text-sm font-sans font-light max-w-md mx-auto leading-relaxed">${step.description}</p>` : ''}
+                                </div>
+                                
+                                <div class="w-full grid grid-cols-3 gap-2 sm:gap-4 flex-grow items-center">
+                                    ${optionsHtml}
+                                </div>
+                                <p id="quiz-error" class="text-xs text-rose-500 font-bold mt-1 h-4 text-center w-full shrink-0"></p>
+                            </div>
+                        `;
+                    } else if (step.type === 'target-zone-grid') {
+                        const zones = userAnswers[step.name] || [];
+                        
+                        const optionsHtml = step.options.map(opt => {
+                            const isSelected = zones.includes(opt.value);
+                            const baseClass = isSelected 
+                                ? "tz-btn w-full flex flex-col items-center justify-center p-4 rounded-xl border border-brandGold bg-brandGold/5 text-brandGold font-medium active-card-glow transition-all duration-300 relative group"
+                                : "tz-btn w-full flex flex-col items-center justify-center p-4 rounded-xl border border-white/5 bg-brandCard hover:bg-white/5 hover:border-white/10 text-gray-300 transition-all duration-300 relative group";
+                                
+                            const checkOpacity = isSelected ? "1" : "0";
+                            const checkScale = isSelected ? "scale(1)" : "scale(0.8)";
+                            
+                            const imgMap = {
+                                'pecs': 'assets/leonardo_chest_and_shoulders.png',
+                                'abs': 'assets/leonardo_core.png',
+                                'legs': 'assets/leonardo_legs_grid.png',
+                                'fullbody': 'assets/leonardo_facing_forward.png'
+                            };
+                            const imgHtml = imgMap[opt.value] ? `<img src="${imgMap[opt.value]}" class="w-full h-24 sm:h-32 object-contain mb-3 drop-shadow-lg" alt="${opt.label}">` : `<div class="w-full h-24 sm:h-32 flex items-center justify-center mb-3 opacity-20"><i class="fa-solid fa-image text-3xl"></i></div>`;
+                                
+                            return `
+                                <button type="button" id="tz-btn-${opt.value}" onclick="toggleTargetZone('${opt.value}')" class="${baseClass}">
+                                    <div id="tz-check-${opt.value}" class="absolute top-3 right-3 text-brandGold transition-all duration-300 z-10" style="opacity: ${checkOpacity}; transform: ${checkScale};">
+                                        <i class="fa-solid fa-circle-check text-lg"></i>
+                                    </div>
+                                    ${imgHtml}
+                                    <span class="text-center text-sm font-semibold">${opt.label}</span>
+                                </button>
+                            `;
+                        }).join('');
+
+                        contentHtml = `
+                            <div class="w-full max-w-xl mx-auto flex flex-col items-center justify-center gap-4 sm:gap-6">
+                                <!-- 1. Standalone Title -->
+                                <div class="text-center w-full mb-2">
+                                    <span class="text-brandGold font-serif italic text-xs tracking-widest uppercase block mb-1">${step.phase}</span>
+                                    <h3 class="font-serif font-bold text-2xl sm:text-3xl text-brandGold leading-tight">${step.title}</h3>
+                                </div>
+                                
+                                <!-- 2. Checkboxes in 2x2 grid -->
+                                <div class="w-full grid grid-cols-2 gap-3 sm:gap-4">
+                                    ${optionsHtml}
+                                </div>
+                                <p id="quiz-error" class="text-xs text-rose-500 font-bold mt-1 h-4 text-center w-full"></p>
+                            </div>
+                        `;
+                    } else if (step.type.startsWith('input-')) {
+                        let suffix = "kg";
+                        if (step.type === 'input-height') suffix = "cm";
+                        if (step.type === 'input-age') suffix = "anni";
+
+                        contentHtml = `
+                            
+                            <div class="glass-card p-4 sm:p-6 rounded-xl max-w-xl mx-auto bg-[#121214]">
+                                ${cardHeader}
+                                
+                                <div class="flex flex-col gap-4 max-w-xs mx-auto mb-4">
+                                    <div class="relative flex items-center">
+                                        <input type="number" id="input-val" value="${userAnswers[step.name] || ''}" placeholder="${step.placeholder}" class="w-full text-center py-4 px-6 rounded-lg border border-brandBorder bg-brandDark focus:outline-none focus:border-brandGold text-3xl font-bold text-white font-sans" onkeydown="if(event.key==='Enter')nextStep()">
+                                        <span class="absolute right-6 text-gray-500 font-bold text-xs uppercase tracking-wider font-sans select-none">
+                                            ${suffix}
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <p id="input-error" class="text-xs text-rose-500 font-bold mb-4 h-4 font-sans text-center"></p>
+                            </div>
+                        `;
+                    } else if (step.type === 'email') {
+                        contentHtml = `
+                            
+                            <div class="glass-card p-4 sm:p-8 rounded-xl max-w-xl mx-auto flex flex-col items-center bg-[#121214]">
+                                <div class="h-16 w-16 rounded-2xl bg-brandGold/5 border border-brandGold/20 text-brandGold flex items-center justify-center text-2xl mb-4">
+                                    <i class="fa-regular fa-envelope-open"></i>
+                                </div>
+                                ${cardHeader}
+                                
+                                <div class="w-full max-w-md flex flex-col gap-3 mb-6 font-sans">
+                                    <input type="email" id="email-val" placeholder="${step.placeholder}" class="w-full py-4 px-6 rounded-lg border border-brandBorder bg-brandDark focus:outline-none focus:border-brandGold text-lg font-medium text-center text-white" onkeydown="if(event.key==='Enter')nextStep()">
+                                    <p id="email-error" class="text-xs text-rose-500 font-bold h-4 text-center"></p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+
+                container.innerHTML = contentHtml;
+            };
+
+            if (!animate) {
+                renderLogic();
+                gsap.set(container, { opacity: 1, y: 0 }); // Keep fully visible for instant highlight
+                return;
+            }
+
+            // GSAP Transition Out
+            gsap.to(container, {
+                opacity: 0,
+                y: -10,
+                duration: 0.15,
+                ease: "power1.inOut",
+                onComplete: () => {
+                    renderLogic();
+                    
+                    // GSAP Transition In
+                    gsap.fromTo(container, 
+                        { opacity: 0, y: 10 }, 
+                        { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }
+                    );
+                }
+            });
+        }
+
+        // Save answers, display analysis animation, and redirect to separate results page
+        async function submitQuizLeads() {
+            const container = document.getElementById('app-container');
+            
+            gsap.to(container, {
+                opacity: 0,
+                y: -10,
+                duration: 0.15,
+                ease: "power1.inOut",
+                onComplete: () => {
+                    container.innerHTML = `
+                        <div class="glass-card p-8 sm:p-12 rounded-xl text-center max-w-xl mx-auto flex flex-col items-center bg-[#121214] border border-brandGold/20">
+                            <div class="relative flex items-center justify-center mb-8">
+                                <div class="animate-spin rounded-full h-16 w-16 border-4 border-brandGold/20 border-t-brandGold"></div>
+                                <i class="fa-solid fa-calculator text-brandGold absolute text-xl"></i>
+                            </div>
+                            <h3 class="font-serif font-medium text-2xl mb-4 text-white italic">Analisi in corso...</h3>
+                            
+                            <div class="min-h-[48px] flex items-center justify-center">
+                                <p id="dynamic-loader-text" class="text-gray-400 text-sm font-sans font-light transition-opacity duration-200">
+                                    Calcolo del BMI e del fabbisogno calorico giornaliero...
+                                </p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    gsap.fromTo(container, 
+                        { opacity: 0, y: 10 }, 
+                        { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" }
+                    );
+
+                    // Rotate loading text every 1 second
+                    const texts = [
+                        "Calcolo del BMI e del fabbisogno calorico giornaliero...",
+                        "Strutturazione del piano di allenamento progressivo...",
+                        "Assegnazione della sessione settimanale con il tuo coach..."
+                    ];
+                    let textIndex = 0;
+                    const textInterval = setInterval(() => {
+                        textIndex++;
+                        const textEl = document.getElementById('dynamic-loader-text');
+                        if (textEl && textIndex < texts.length) {
+                            textEl.style.opacity = 0;
+                            setTimeout(() => {
+                                textEl.innerText = texts[textIndex];
+                                textEl.style.opacity = 1;
+                            }, 150);
+                        }
+                    }, 1000);
+
+                    setTimeout(() => {
+                        clearInterval(textInterval);
+                    }, 3000);
+                }
+            });
+
+            // Structure leads payload
+            const payload = {
+                email: userAnswers.email,
+                objective: userAnswers.ideal_build === 'bulky' ? 'Grosso e Muscoloso' : (userAnswers.ideal_build === 'athletic' ? 'Definito e Atletico' : 'Snello e Agile'),
+                fitness_level: userAnswers.pushups_count || 'Non specificato',
+                training_days: userAnswers.workout_frequency || 'Non specificato',
+                selected_plan: null,
+                payment_status: 'pending',
+                quiz_answers: userAnswers,
+                created_at: new Date().toISOString()
+            };
+
+            // Write to LocalStorage to carry quiz answers to results page
+            try {
+                localStorage.setItem('memigliore_quiz_answers', JSON.stringify(userAnswers));
+                localStorage.setItem('memigliore_lead_payload', JSON.stringify(payload));
+            } catch(e) {
+                console.error("Errore salvataggio localStorage:", e);
+            }
+
+            // Write to Supabase Leads
+            if (supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('memigliore_leads')
+                        .insert([payload])
+                        .select();
+                    
+                    if (error) throw error;
+                    console.log("Lead salvato con successo su Supabase:", data);
+                    if (data && data[0]) {
+                        localStorage.setItem('memigliore_lead_id', data[0].id);
+                    }
+                } catch (err) {
+                    console.error("Errore database Supabase, salvato localmente.", err);
+                }
+            }
+
+            // Redirect to results dashboard separate page after exactly 3.2 seconds (support file:// fallback)
+            setTimeout(() => {
+                if (window.location.protocol === 'file:') {
+                    window.location.href = 'results.html';
+                } else {
+                    window.location.href = '/results';
+                }
+            }, 3200);
+        }
+    </script>
+</body>
+</html>

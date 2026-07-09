@@ -1,0 +1,141 @@
+<!-- MeMigliore Onboarding Landing Page -->
+<!DOCTYPE html>
+<html lang="it" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeMigliore - Raggiungi i tuoi obiettivi facilmente 💪</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    
+    <!-- Google Fonts: Cormorant Garamond & Poppins -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        try {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            brandDark: '#070708',
+                            brandBg: '#070708',
+                            brandCard: '#121214',
+                            brandBorder: '#1e293b',
+                            brandGold: '#C8A96A',
+                            brandGoldHover: '#D5B87D',
+                            brandWhite: '#FFFFFF'
+                        },
+                        fontFamily: {
+                            serif: ['Cormorant Garamond', 'serif'],
+                            sans: ['Poppins', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        } catch (e) {
+            console.error("Errore configurazione Tailwind:", e);
+        }
+    </script>
+
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070708;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C8A96A;
+        }
+
+        /* Deep Obsidian Background with dynamic radial lights */
+        .ambient-bg {
+            background-color: #070708;
+            background-image: radial-gradient(circle at top right, rgba(200, 169, 106, 0.05) 0%, transparent 60%),
+                              radial-gradient(circle at bottom left, rgba(20, 50, 120, 0.07) 0%, transparent 65%);
+        }
+
+        /* Glassmorphism details */
+        .premium-border {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="ambient-bg text-gray-300 min-h-screen flex flex-col justify-between font-sans h-full overflow-x-hidden selection:bg-brandGold selection:text-brandDark">
+
+    <!-- Brand Header -->
+    <header class="w-full max-w-7xl mx-auto px-6 py-5 flex items-center justify-between premium-border relative z-10">
+        <a href="/" class="flex items-center group select-none">
+            <img src="assets/logo.png" alt="MeMigliore Logo" class="h-8 w-auto object-contain bg-transparent">
+        </a>
+    </header>
+
+    <!-- Main Welcome Layout -->
+    <main class="flex-grow flex items-center justify-center px-4 py-12 relative z-10 w-full">
+        <div class="w-full max-w-3xl mx-auto text-center flex flex-col items-center">
+            
+            <!-- Headline (Cormorant Garamond Serif) -->
+            <h1 class="font-serif font-medium text-4xl sm:text-5xl md:text-6xl tracking-tight leading-tight mb-6 text-white italic">
+                Raggiungi i tuoi obiettivi <br>
+                <span class="text-brandGold not-italic font-bold">facilmente</span>
+            </h1>
+
+            <!-- Subtitle (Poppins Sans-serif) -->
+            <p class="text-gray-400 text-base sm:text-lg max-w-xl mx-auto mb-10 leading-relaxed font-sans font-light">
+                Fai un quiz rapido per ottenere il tuo programma personalizzato e iniziare la trasformazione oggi!
+            </p>
+
+            <!-- CTA Button (Poppins Sans-serif) -->
+            <button onclick="startTransformation()" class="px-10 py-4 rounded-lg font-sans font-bold text-sm tracking-widest uppercase bg-brandGold text-brandDark hover:bg-brandGoldHover transition-all duration-200 shadow-lg shadow-brandGold/10 active:scale-95 duration-150">
+                Inizia la trasformazione ora!
+            </button>
+
+            <!-- Trust signals -->
+            <div class="mt-16 grid grid-cols-3 gap-6 max-w-lg w-full text-center border-t border-white/5 pt-8 text-xs text-gray-500 font-sans">
+                <div>
+                    <p class="font-serif text-gray-300 font-bold text-sm sm:text-base">+500k</p>
+                    <p class="mt-1 text-[10px] uppercase tracking-wider">Iscritti Felici</p>
+                </div>
+                <div class="border-x border-white/5">
+                    <p class="font-serif text-gray-300 font-bold text-sm sm:text-base">&lt; 5 Min</p>
+                    <p class="mt-1 text-[10px] uppercase tracking-wider">Tempo del Quiz</p>
+                </div>
+                <div>
+                    <p class="font-serif text-gray-300 font-bold text-sm sm:text-base">100%</p>
+                    <p class="mt-1 text-[10px] uppercase tracking-wider">Personalizzato</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-7xl mx-auto px-6 py-6 border-t border-white/5 text-center text-xs text-gray-600 relative z-10 font-sans">
+        <p>&copy; 2026 MeMigliore. Tutti i diritti riservati.</p>
+        <p class="mt-1 text-gray-700">Progettato per calisthenics, fitness personalizzato e nutrizione flessibile di lusso.</p>
+    </footer>
+
+    <script>
+        function startTransformation() {
+            // Check protocol: support direct file:// double-click testing or local server hosting
+            if (window.location.protocol === 'file:') {
+                window.location.href = 'quiz.html';
+            } else {
+                window.location.href = '/quiz';
+            }
+        }
+    </script>
+</body>
+</html>
