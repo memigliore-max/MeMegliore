@@ -38,7 +38,7 @@
                             brandWhite: '#FFFFFF'
                         },
                         fontFamily: {
-                            serif: ['Cormorant Garamond', 'serif'],
+                            serif: ['Poppins', 'sans-serif'],
                             sans: ['Poppins', 'sans-serif']
                         }
                     }
@@ -73,12 +73,7 @@
         }
 
         /* Dark Card Charcoal with Champagne Gold Accent borders */
-        .glass-card {
-            background-color: #0d1527;
-            border: 1px solid rgba(200, 169, 106, 0.08);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(10px);
-        }
+        .glass-card { /* Box styles removed */ }
 
         /* Selected option highlights */
         .active-card-glow {
@@ -106,11 +101,11 @@
 <body class="ambient-bg text-gray-300 h-[100dvh] w-full overflow-hidden flex flex-col justify-between overscroll-none font-sans selection:bg-brandGold selection:text-brandDark">
 
     <!-- Global Header -->
-    <header id="global-header" class="w-full bg-transparent relative z-20 flex flex-col items-center">
+    <header id="global-header" class="w-full bg-transparent relative z-20 flex flex-col items-center shrink-0">
         <!-- ROW 1 (Top Bar - h-16) -->
-        <div class="w-full max-w-7xl mx-auto px-6 h-16 relative flex items-center justify-center">
+        <div class="w-full max-w-7xl mx-auto px-2 h-16 relative flex items-center justify-center">
             <!-- Left: Back Arrow -->
-            <button onclick="prevStep()" class="absolute left-6 text-white hover:text-brandGold transition-colors text-lg outline-none focus:outline-none select-none flex items-center">
+            <button id="back-btn" onclick="prevStep()" class="absolute left-4 text-white hover:text-brandGold transition-colors text-lg outline-none focus:outline-none select-none flex items-center">
                 <i class="fa-solid fa-arrow-left"></i>
             </button>
             <!-- Center: Centered Logo Image -->
@@ -118,38 +113,34 @@
                 <img src="assets/logo.png" alt="MeMigliore Logo" class="h-8 w-auto object-contain bg-transparent">
             </a>
             <!-- Right: Hamburger Menu -->
-            <button class="absolute right-6 text-white hover:text-brandGold transition-colors text-lg outline-none focus:outline-none select-none">
+            <button class="absolute right-4 text-white hover:text-brandGold transition-colors text-lg outline-none focus:outline-none select-none">
                 <i class="fa-solid fa-bars"></i>
             </button>
         </div>
         <!-- ROW 2 (Sub-Header Slot) -->
-        <div id="sub-header-slot" class="w-full max-w-xl mx-auto h-[3px]"></div>
+        <div id="sub-header-slot" class="w-full w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 h-[3px]"></div>
     </header>
 
     <!-- Main Container where screens will mount -->
-    <main id="global-main" class="flex-1 flex flex-col justify-center items-center overflow-hidden px-4 py-4 relative z-10 w-full">
-        <div id="app-container" class="w-full max-w-2xl mx-auto w-full">
+    <main id="global-main" class="flex-1 flex flex-col justify-center items-center overflow-y-auto min-h-0 py-2 relative z-10 w-full">
+        <div id="app-container" class="w-full w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 w-full">
             <!-- Questions mount here dynamically -->
         </div>
     </main>
 
     <!-- Reusable Global Quiz Footer Component -->
-    <footer id="quiz-footer" class="w-full bg-[#070708] border-t border-white/10 pb-4 pt-4 px-6 relative z-30">
-        <div class="max-w-xl mx-auto w-full flex flex-col gap-4">
+    <footer id="quiz-footer" class="w-full bg-[#070708] border-t border-white/10 pb-8 pt-4 px-4 relative z-30 shrink-0">
+        <div class="w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 w-full flex flex-col gap-4">
             <!-- Fixed/Sticky CTA Button -->
-            <button type="button" id="footer-cta-btn" onclick="nextStep()" class="w-full py-4 rounded-full bg-[#C8A96A] text-[#FFFFFF] font-sans font-black text-sm tracking-widest uppercase hover:bg-[#DBC086] transition-all duration-200 text-center shadow-lg active:scale-95 duration-150">
+            <button type="button" id="footer-cta-btn" onclick="nextStep()" class="w-full py-4 rounded-full bg-[#C8A96A] text-[#FFFFFF] font-sans font-black text-sm tracking-widest uppercase hover:bg-[#DBC086] transition-all duration-200 text-center  active:scale-95 duration-150">
                 AVANTI
             </button>
             
             <!-- Standard subtle legal and trust links -->
-            <div class="flex items-center justify-between text-[10px] text-gray-500 font-sans tracking-wide">
-                <a href="#" class="hover:text-[#C8A96A] transition-colors">Termini & Condizioni</a>
-                <span class="text-white/10">|</span>
-                <a href="#" class="hover:text-[#C8A96A] transition-colors">Privacy Policy</a>
-                <span class="text-white/10">|</span>
-                <div class="flex items-center gap-1 text-[#C8A96A] font-bold">
-                    <i class="fa-solid fa-lock text-[8px]"></i>
-                    <span>SSL Garanzia 100%</span>
+            <div id="footer-legal-container">
+                <div class="text-[11px] sm:text-xs text-gray-400 text-center leading-relaxed max-w-xs mx-auto pt-2 pb-1">
+                    Scegliendo la tua opzione e continuando, accetti i nostri <a href="#" class="underline text-[#C8A96A] hover:opacity-80">Termini & Condizioni</a> e la <a href="#" class="underline text-[#C8A96A] hover:opacity-80">Privacy Policy</a>.<br>
+                    <span class="block mt-1 font-semibold">🔒 Connessione Sicura SSL 100% | Garanzia Dati Protetti</span>
                 </div>
             </div>
         </div>
@@ -166,18 +157,17 @@
         let supabaseClient = null;
         
         // Leonard Calisthenics Exercise Variable
-        const LEONARD_EXERCISE_IMG = "assets/leonardo_plank.png";
-        const LEONARD_FULLBODY_IMG = "assets/leonardo_forward.png";
-        const LEONARD_FLEXIBILITY_IMG = "assets/leonardo_weird_pose.png";
-        const LEONARD_RESULTS_IMG = "assets/leonardo_tricep_flex.png";
-        const LEONARD_HYDRATION_IMG = "assets/leonardo_grapes.png";
+        const LEONARD_EXERCISE_IMG = "assets/leonardo_plank.webp";
+                const LEONARD_FLEXIBILITY_IMG = "assets/leonardo_weird_pose.webp";
+        const LEONARD_RESULTS_IMG = "assets/leonardo_tricep_flex.webp";
+        const LEONARD_HYDRATION_IMG = "assets/leonardo_grapes.webp";
         
         // Target Zone Split-Screen Assets
         const TARGET_ASSETS = {
             base: "assets/leonardo_base.png",
             pecs: "assets/leonardo_pecs.png",
             abs: "assets/leonardo_abs.png",
-            legs: "assets/leonardo_legs.png",
+            legs: "assets/leonardo_legs.webp",
             fullbody: "assets/leonardo_fullbody.png"
         };
 
@@ -194,23 +184,12 @@
             console.error("Errore client database Supabase:", err);
         }
 
-        // Structured 30-Step Italian Onboarding Questionnaire (Photos removed)
+        // Structured 29-Step Italian Onboarding Questionnaire (Photos removed)
         const QUESTIONS = [
             // FASE 1: PROFILO FISIOLOGICO E CORPORATURA
             {
-                id: 1,
-                phase: "FASE 1: PROFILO FISIOLOGICO E CORPORATURA",
-                name: "gender",
-                type: "single",
-                title: "Qual è il tuo sesso biologico?",
-                options: [
-                    { value: "male", label: "Uomo", icon: "fa-mars" },
-                    { value: "female", label: "Donna", icon: "fa-venus" },
-                    { value: "unspecified", label: "Preferisco non specificare", icon: "fa-genderless" }
-                ]
-            },
-            {
                 id: 2,
+                superTitle: "Piano di Allenamento Calisthenics",
                 phase: "FASE 1: PROFILO FISIOLOGICO E CORPORATURA",
                 name: "age",
                 type: "input-age",
@@ -254,8 +233,7 @@
                 options: [
                     { value: "pecs", label: "Spalle e Petto" },
                     { value: "abs", label: "Addome e Core" },
-                    { value: "legs", label: "Gambe e Glutei" },
-                    { value: "fullbody", label: "Tutto il Corpo" }
+                    { value: "legs", label: "Gambe e Glutei" }
                 ]
             },
             {
@@ -266,9 +244,9 @@
                 title: "Qual è il tuo obiettivo fisico ideale?",
                 description: "Visualizza il tuo obiettivo per rimanere motivato e costante",
                 options: [
-                    { value: "lean", label: "Snello e Agile", image: "assets/leonardo_small.png" },
-                    { value: "athletic", label: "Atletico e Definito", image: "assets/leonardo_athletic.png" },
-                    { value: "bulky", label: "Muscoloso e Imponente", image: "assets/leonardo_ripped.png" }
+                    { value: "lean", label: "Snello e Agile", image: "assets/leonardo_small.webp" },
+                    { value: "athletic", label: "Atletico e Definito", image: "assets/leonardo_athletic.webp" },
+                    { value: "bulky", label: "Muscoloso e Imponente", image: "assets/leonardo_ripped.webp" }
                 ]
             },
             // FASE 2: LIVELLO DI FORZA E BIOMECCANICA
@@ -580,49 +558,49 @@
         function prevStep() {
             if (currentScreen === "disclaimer") {
                 currentScreen = "question";
-                currentStepIndex = 1; // back to Step 2 (age)
+                currentStepIndex = 0; // back to Step 2 (age)
                 renderStep();
                 return;
             }
             if (currentScreen === "somatic") {
                 currentScreen = "question";
-                currentStepIndex = 4; // back to Step 5 (goal_weight)
+                currentStepIndex = 3; // back to Step 5 (goal_weight)
                 renderStep();
                 return;
             }
             if (currentScreen === "expert") {
                 currentScreen = "question";
-                currentStepIndex = 13; // back to Step 14 (joint_pain)
+                currentStepIndex = 12; // back to Step 14 (joint_pain)
                 renderStep();
                 return;
             }
             if (currentScreen === "educational") {
                 currentScreen = "question";
-                currentStepIndex = 11; // back to Step 12 (plank_time)
+                currentStepIndex = 10; // back to Step 12 (plank_time)
                 renderStep();
                 return;
             }
             if (currentScreen === "flexibility_edu") {
                 currentScreen = "question";
-                currentStepIndex = 12; // back to Step 13 (flexibility)
+                currentStepIndex = 11; // back to Step 13 (flexibility)
                 renderStep();
                 return;
             }
             if (currentScreen === "results_edu") {
                 currentScreen = "question";
-                currentStepIndex = 16; // back to Step 17 (session_duration)
+                currentStepIndex = 15; // back to Step 17 (session_duration)
                 renderStep();
                 return;
             }
             if (currentScreen === "hydration_edu") {
                 currentScreen = "question";
-                currentStepIndex = 26; // back to Step 27 (water_intake)
+                currentStepIndex = 25; // back to Step 27 (water_intake)
                 renderStep();
                 return;
             }
 
             // Detect transition screen fallbacks
-            if (currentStepIndex === 2) {
+            if (currentStepIndex === 1) {
                 currentScreen = "disclaimer";
                 renderStep();
                 return;
@@ -633,12 +611,12 @@
                 renderStep();
                 return;
             }
-            if (currentStepIndex === 5) {
+            if (currentStepIndex === 4) {
                 currentScreen = "somatic";
                 renderStep();
                 return;
             }
-            if (currentStepIndex === 14) {
+            if (currentStepIndex === 13) {
                 currentScreen = "expert";
                 renderStep();
                 return;
@@ -657,7 +635,7 @@
             if (currentStepIndex > 0) {
                 currentStepIndex--;
                 renderStep();
-            } else if (currentStepIndex === 0) {
+            } else if (currentStepIndex === -1) {
                 // Go back to the home page separate link (support file:// fallback)
                 if (window.location.protocol === 'file:') {
                     window.location.href = 'index.html';
@@ -740,49 +718,49 @@
             }
 
             // Intercept standard input steps for transitions
-            if (currentStepIndex === 1) {
+            if (currentStepIndex === 0) {
                 // Completed Step 2 (age) -> show Disclaimer Modal
                 currentScreen = "disclaimer";
                 renderStep();
                 return;
             }
 
-            if (currentStepIndex === 11) {
+            if (currentStepIndex === 10) {
                 // Completed Step 12 (plank_time) -> show Inline Calisthenics Educational Step
                 currentScreen = "educational";
                 renderStep();
                 return;
             }
 
-            if (currentStepIndex === 4) {
+            if (currentStepIndex === 3) {
                 // Completed Step 5 (goal_weight) -> show Somatic Diagnosis
                 currentScreen = "somatic";
                 renderStep();
                 return;
             }
 
-            if (currentStepIndex === 12) {
+            if (currentStepIndex === 11) {
                 // Completed Step 13 (flexibility) -> show Flexibility Educational
                 currentScreen = "flexibility_edu";
                 renderStep();
                 return;
             }
 
-            if (currentStepIndex === 13) {
+            if (currentStepIndex === 12) {
                 // Completed Step 14 (joint_pain) -> show Expert Verification
                 currentScreen = "expert";
                 renderStep();
                 return;
             }
 
-            if (currentStepIndex === 16) {
+            if (currentStepIndex === 15) {
                 // Completed Step 17 (session_duration) -> show Results Edu
                 currentScreen = "results_edu";
                 renderStep();
                 return;
             }
             
-            if (currentStepIndex === 26) {
+            if (currentStepIndex === 25) {
                 // Completed Step 27 (water_intake) -> show Hydration Edu
                 currentScreen = "hydration_edu";
                 renderStep();
@@ -813,22 +791,11 @@
             if (!userAnswers['target_zone']) userAnswers['target_zone'] = [];
             const zones = userAnswers['target_zone'];
             
-            if (value === 'fullbody') {
-                if (zones.includes('fullbody')) {
-                    userAnswers['target_zone'] = [];
-                } else {
-                    userAnswers['target_zone'] = ['fullbody'];
-                }
+            const idx = zones.indexOf(value);
+            if (idx > -1) {
+                zones.splice(idx, 1);
             } else {
-                if (zones.includes('fullbody')) {
-                    zones.splice(zones.indexOf('fullbody'), 1);
-                }
-                const idx = zones.indexOf(value);
-                if (idx > -1) {
-                    zones.splice(idx, 1);
-                } else {
-                    zones.push(value);
-                }
+                zones.push(value);
             }
             
             // Directly manipulate DOM elements to preserve smooth CSS opacity transitions without replacing HTML
@@ -838,17 +805,27 @@
                 const btn = document.getElementById(`tz-btn-${opt.value}`);
                 if (!btn) return;
                 const isSelected = userAnswers['target_zone'].includes(opt.value);
+                
+                // Update Button Border and Background
                 if (isSelected) {
-                    btn.className = "tz-btn w-full flex flex-col items-center justify-center p-4 rounded-xl border border-brandGold bg-brandGold/5 text-brandGold font-medium active-card-glow transition-all duration-300 relative group";
+                    btn.className = "tz-btn w-full flex flex-col items-center justify-start rounded-xl border-2 border-[#C8A96A] bg-[#C8A96A]/5 active-card-glow transition-all duration-300 relative group overflow-hidden flex-1 w-full min-h-0 sm:min-h-[30vh] max-h-[23vh] sm:max-h-[45vh]";
                 } else {
-                    btn.className = "tz-btn w-full flex flex-col items-center justify-center p-4 rounded-xl border border-white/5 bg-brandCard hover:bg-white/5 hover:border-white/10 text-gray-300 transition-all duration-300 relative group";
+                    btn.className = "tz-btn w-full flex flex-col items-center justify-start rounded-xl border-2 border-[#1e293b] hover:border-[#C8A96A]/30 text-gray-300 transition-all duration-300 relative group overflow-hidden flex-1 w-full min-h-0 sm:min-h-[30vh] max-h-[23vh] sm:max-h-[45vh]";
                 }
 
-                const check = document.getElementById(`tz-check-${opt.value}`);
-                if (check) {
-                    check.style.opacity = isSelected ? "1" : "0";
-                    check.style.transform = isSelected ? "scale(1)" : "scale(0.8)";
+                // Update Text Color
+                const span = btn.querySelector('span');
+                if (span) {
+                    if (isSelected) {
+                        span.classList.remove('text-gray-200', 'group-hover:text-white');
+                        span.classList.add('text-[#C8A96A]');
+                    } else {
+                        span.classList.remove('text-[#C8A96A]');
+                        span.classList.add('text-gray-200', 'group-hover:text-white');
+                    }
                 }
+
+
             });
 
             // Update CTA state
@@ -865,16 +842,16 @@
         // Custom HTML template renderers for transitional slides
         function getDisclaimerScreenHtml() {
             return `
-                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 text-center bg-[#121214] w-full">
-                    <svg width="48" height="32" viewBox="0 0 3 2" class="mx-auto mb-6 rounded shadow-md border border-white/10 select-none">
+                <div class="p-5 w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 text-center">
+                    <svg width="64" height="42" viewBox="0 0 3 2" class="mx-auto mb-6 rounded shadow-md border border-white/10 select-none">
                         <rect width="1" height="2" fill="#009246"/>
                         <rect x="1" width="1" height="2" fill="#F1F2F1"/>
                         <rect x="2" width="1" height="2" fill="#CE2B37"/>
                     </svg>
-                    <h3 class="font-serif font-medium text-2xl text-white leading-tight mb-4">Sei un buon candidato?</h3>
-                    <p class="text-gray-300 text-sm font-sans font-light leading-relaxed">
-                        MeMigliore è sviluppato ed ottimizzato principalmente per la cultura, le tradizioni culinarie, il patrimonio e le abitudini alimentari italiane. Un utente non italiano può comunque utilizzare ed apprezzare il servizio, ma potrebbe trovare alcune indicazioni fortemente legate allo stile di vita e alla tradizione gastronomica italiana.
-                    </p>
+                    <h3 class="font-sans font-bold text-3xl sm:text-4xl text-white leading-tight mb-4">Sei un buon candidato?</h3>
+                    <p class="text-gray-300 text-base sm:text-lg font-sans font-light leading-relaxed mb-4">
+MeMigliore è sviluppato ed ottimizzato principalmente per la cultura, le tradizioni culinarie, il patrimonio e le abitudini alimentari italiane. Un utente non italiano può comunque utilizzare ed apprezzare il servizio, ma potrebbe trovare alcune indicazioni fortemente legate allo stile di vita e alla tradizione gastronomica italiana.
+</p>
                 </div>
             `;
         }
@@ -888,18 +865,18 @@
         // Leonard Calisthenics Educational Step Controls
         function getEducationalScreenHtml() {
             return `
-                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 bg-[#121214] w-full">
+                <div class="glass-card p-5 rounded-2xl w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6   w-full">
                     <div class="space-y-2 mb-3">
-                        <h2 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight text-center">
+                        <h2 class="font-serif font-bold text-2xl sm:text-3xl lg:text-4xl text-brandGold leading-tight text-center mb-4">
                             Il Calisthenics è un'opzione semplice ed efficace!
                         </h2>
-                        <div class="text-gray-300 text-sm font-sans font-light leading-relaxed space-y-2 text-center">
+                        <div class="text-gray-300 text-base sm:text-lg lg:text-xl font-sans font-light leading-relaxed space-y-3 sm:space-y-4 text-center">
                             <p>È un tipo di allenamento che <strong class="text-white font-bold text-[#C8A96A]">usa il tuo peso corporeo</strong>.</p>
                             <p>Ti aiuteremo a <strong class="text-white font-bold text-[#C8A96A]">tornare in forma da casa, senza alcuna attrezzatura</strong>!</p>
                         </div>
                     </div>
-                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden bg-[#121214] border border-[#C8A96A]/30 shadow-xl relative">
-                        <img src="${LEONARD_EXERCISE_IMG}" alt="Leonard Exercise" class="w-full h-full object-contain p-2">
+                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden  border border-[#C8A96A]/30 shadow-xl relative">
+                        <img src="${LEONARD_EXERCISE_IMG}" alt="Leonard Exercise" class="w-full h-full max-h-[32vh] object-contain p-2">
                     </div>
                 </div>
             `;
@@ -944,45 +921,38 @@
             }
 
             const traitsHtml = somaticTraits.map(t => `
-                <li class="flex items-start text-xs text-gray-300 font-light">
+                <li class="flex items-start text-base sm:text-lg text-gray-300 font-light mb-2">
                     <i class="fa-solid fa-circle-check text-brandGold mr-2 mt-0.5"></i>
                     <span>${t}</span>
                 </li>
             `).join('');
 
             return `
-                <div class="w-full max-w-4xl mx-auto flex flex-col md:flex-row items-center md:items-stretch justify-center gap-4 md:gap-8">
-                    <!-- Existing Somatic Card (Left on Desktop, Bottom on Mobile) -->
-                    <div class="glass-card p-4 sm:p-6 rounded-xl w-full max-w-xl md:w-3/5 border border-brandGold/20 bg-[#121214] order-2 md:order-1 flex flex-col">
+                <div class="w-full w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 flex flex-col items-center justify-center gap-4">
+                    <!-- Somatic Card Centered -->
+                    <div class="glass-card p-4 sm:p-6 rounded-xl w-full   flex flex-col mx-auto ">
                         <div class="text-center mb-4">
                             <span class="text-brandGold font-serif italic text-xs tracking-widest uppercase block mb-1">Diagnosi Biometrica</span>
-                            <h3 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight">Analisi del Tipo Somatico</h3>
+                            <h3 class="font-sans font-bold text-3xl sm:text-4xl text-white leading-tight mb-4">Analisi del Tipo Somatico</h3>
                         </div>
                         
                         <div class="bg-brandDark border border-brandBorder rounded-lg p-4 mb-4 flex-grow">
-                            <div class="flex items-center gap-3 mb-2">
-                                <div class="h-10 w-10 rounded-full bg-brandGold/5 border border-brandGold/20 flex items-center justify-center text-brandGold">
-                                    <i class="fa-solid fa-dna text-sm"></i>
+                            <div class="flex flex-col items-center justify-center text-center gap-2 mb-3">
+                                <div class="h-12 w-12 rounded-full bg-brandGold/5  flex items-center justify-center text-brandGold">
+                                    <i class="fa-solid fa-dna text-base"></i>
                                 </div>
                                 <div>
-                                    <span class="text-gray-500 text-[10px] uppercase tracking-wider block">Profilo Rilevato</span>
-                                    <span class="text-white font-serif italic font-bold text-base">${somaticType}</span>
+                                    <span class="text-gray-400 text-xs sm:text-sm uppercase tracking-wider block mb-1">Profilo Rilevato</span>
+                                    <span class="text-white font-sans font-bold text-xl sm:text-2xl">${somaticType}</span>
                                 </div>
                             </div>
-                            <p class="text-xs text-gray-400 leading-relaxed font-light mb-3">${somaticDesc}</p>
+                            <p class="text-gray-300 text-base sm:text-lg font-sans font-light leading-relaxed mb-4">
+${somaticDesc}
+</p>
                             
                             <ul class="space-y-1 border-t border-brandBorder pt-3">
                                 ${traitsHtml}
                             </ul>
-                        </div>
-                    </div>
-                    
-                    <!-- Leonard Full Body Photo (Right on Desktop, Top on Mobile) -->
-                    <div class="w-full max-w-xs md:w-2/5 flex items-center justify-center order-1 md:order-2">
-                        <div class="max-w-[280px] sm:max-w-[320px] max-h-[35vh] mx-auto w-full relative flex items-center justify-center">
-                            <!-- Subtle shadow blending for Obsidian theme -->
-                            <div class="absolute inset-0 bg-[#070708]/40 rounded-[2rem] blur-xl opacity-70"></div>
-                            <img src="${LEONARD_FULLBODY_IMG}" alt="Leonard Somatic Profile" class="w-auto h-full max-h-[35vh] object-contain relative z-10 drop-shadow-2xl mx-auto">
                         </div>
                     </div>
                 </div>
@@ -991,35 +961,35 @@
 
         function dismissSomatic() {
             currentScreen = "question";
-            currentStepIndex = 5; // Step 6 (target_zone)
+            currentStepIndex = 4; // Step 5 (target_zone)
             renderStep();
         }
 
         function getExpertScreenHtml() {
             return `
-                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 bg-[#121214] text-center w-full">
-                    <div class="h-16 w-16 rounded-full bg-brandGold/5 border border-brandGold/20 text-brandGold flex items-center justify-center text-3xl mx-auto mb-6">
+                <div class="glass-card p-5 rounded-2xl w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6   text-center w-full">
+                    <div class="h-16 w-16 rounded-full bg-brandGold/5  text-brandGold flex items-center justify-center text-3xl mx-auto mb-6">
                         <i class="fa-solid fa-certificate"></i>
                     </div>
                     
                     <div class="mb-6">
                         <span class="text-brandGold font-serif italic text-xs tracking-widest uppercase block mb-1.5">Approvazione Tecnica</span>
-                        <h3 class="font-serif font-medium text-2xl text-white leading-tight">Certificazione del Livello di Forza</h3>
+                        <h3 class="font-sans font-bold text-3xl sm:text-4xl text-white leading-tight mb-4">Certificazione del Livello di Forza</h3>
                     </div>
 
                     <div class="bg-brandDark border border-brandBorder rounded-lg p-5 mb-8 text-left w-full mx-auto">
                         <div class="flex items-center gap-3.5 mb-4">
-                            <div class="h-11 w-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-brandGold text-xs font-black font-serif italic shadow-md">
-                                CPT
+                            <div class="h-20 w-20 sm:h-24 sm:w-24 rounded-full border-2 border-brandGold/30 overflow-hidden shadow-xl shrink-0">
+                                <img src="assets/DR. Matteo Bianchi.webp" alt="Dr. Matteo Bianchi" class="h-full w-full object-cover">
                             </div>
                             <div>
                                 <h5 class="text-xs font-bold text-white uppercase tracking-wider">Dr. Matteo Bianchi</h5>
-                                <p class="text-[10px] text-gray-500 font-semibold uppercase tracking-wider">Direttore Tecnico & Certified Personal Trainer (NASM-CPT)</p>
+                                <p class="text-xs sm:text-sm text-gray-400 font-semibold uppercase tracking-wider mb-1">Direttore Tecnico & Certified Personal Trainer (NASM-CPT)</p>
                             </div>
                         </div>
-                        <p class="text-xs text-gray-400 leading-relaxed font-light">
-                            "Le risposte fornite in Fase 2 tracciano un profilo di forza coerente con i pattern motori standard. Abbiamo calibrato i parametri di volume e intensità per i tuoi pull-up, push-up e dip per garantire una progressione sicura e prevenire infortuni articolari."
-                        </p>
+                        <p class="text-gray-300 text-base sm:text-lg font-sans font-light leading-relaxed mb-4">
+"I dati che hai fornito tracciano un profilo di forza e flessibilità coerente con i pattern motori standard. Abbiamo calibrato i parametri di volume e intensità dei tuoi esercizi per garantirti una progressione sicura, accelerare i risultati e prevenire qualsiasi infortunio articolare."
+</p>
                     </div>
 
                 </div>
@@ -1034,18 +1004,18 @@
 
         function getFlexibilityEduScreenHtml() {
             return `
-                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 bg-[#121214] w-full">
+                <div class="glass-card p-5 rounded-2xl w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6   w-full">
                     <div class="space-y-2 mb-3">
-                        <h2 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight text-center">
+                        <h2 class="font-serif font-bold text-2xl sm:text-3xl lg:text-4xl text-brandGold leading-tight text-center mb-4">
                             Migliorare la flessibilità è più facile di quanto pensi!
                         </h2>
-                        <div class="text-gray-300 text-sm font-sans font-light leading-relaxed space-y-2 text-center">
+                        <div class="text-gray-300 text-base sm:text-lg lg:text-xl font-sans font-light leading-relaxed space-y-3 sm:space-y-4 text-center">
                             <p>Gli esercizi a corpo libero sono perfetti per <strong class="text-white font-bold text-[#C8A96A]">sciogliere le articolazioni</strong> e <strong class="text-white font-bold text-[#C8A96A]">aumentare la mobilità</strong>.</p>
                             <p>Ti aiuteremo a <strong class="text-white font-bold text-[#C8A96A]">ritrovare agilità e prevenire fastidi</strong>, un giorno alla volta!</p>
                         </div>
                     </div>
-                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden bg-[#121214] border border-[#C8A96A]/30 shadow-xl relative">
-                        <img src="${LEONARD_FLEXIBILITY_IMG}" alt="Leonard Flexibility" class="w-full h-full object-contain p-2">
+                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden  border border-[#C8A96A]/30 shadow-xl relative">
+                        <img src="${LEONARD_FLEXIBILITY_IMG}" alt="Leonard Flexibility" class="w-full h-full max-h-[32vh] object-contain p-2">
                     </div>
                 </div>
             `;
@@ -1059,18 +1029,18 @@
 
         function getResultsEduScreenHtml() {
             return `
-                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 bg-[#121214] w-full">
+                <div class="glass-card p-5 rounded-2xl w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6   w-full">
                     <div class="space-y-2 mb-3">
-                        <h2 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight text-center">
+                        <h2 class="font-serif font-bold text-2xl sm:text-3xl lg:text-4xl text-brandGold leading-tight text-center mb-4">
                             Ottieni risultati straordinari con il nostro piano
                         </h2>
-                        <div class="text-gray-300 text-sm font-sans font-light leading-relaxed space-y-2 text-center">
+                        <div class="text-gray-300 text-base sm:text-lg lg:text-xl font-sans font-light leading-relaxed space-y-3 sm:space-y-4 text-center">
                             <p>I nostri allenamenti a corpo libero sono semplici, divertenti e perfetti anche per le agende più fitte.</p>
                             <p>Adatteremo il piano al tuo <strong class="text-white font-bold text-[#C8A96A]">livello di forma fisica attuale</strong> per aiutarti a raggiungere il tuo obiettivo in modo più rapido e sicuro.</p>
                         </div>
                     </div>
-                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden bg-[#121214] border border-[#C8A96A]/30 shadow-xl relative">
-                        <img src="${LEONARD_RESULTS_IMG}" alt="Leonard Results" class="w-full h-full object-contain p-2">
+                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden  border border-[#C8A96A]/30 shadow-xl relative">
+                        <img src="${LEONARD_RESULTS_IMG}" alt="Leonard Results" class="w-full h-full max-h-[32vh] object-contain p-2">
                     </div>
                 </div>
             `;
@@ -1084,18 +1054,18 @@
 
         function getHydrationEduScreenHtml() {
             return `
-                <div class="glass-card p-5 rounded-2xl max-w-md mx-auto border border-[#C8A96A]/20 bg-[#121214] w-full">
+                <div class="glass-card p-5 rounded-2xl w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6   w-full">
                     <div class="space-y-2 mb-3">
-                        <h2 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight text-center">
+                        <h2 class="font-serif font-bold text-2xl sm:text-3xl lg:text-4xl text-brandGold leading-tight text-center mb-4">
                             Il segreto per risultati veloci e duraturi
                         </h2>
-                        <div class="text-gray-300 text-sm font-sans font-light leading-relaxed space-y-2 text-center">
+                        <div class="text-gray-300 text-base sm:text-lg lg:text-xl font-sans font-light leading-relaxed space-y-3 sm:space-y-4 text-center">
                             <p>L'allenamento è solo metà del lavoro. Una <strong class="text-white font-bold text-[#C8A96A]">corretta idratazione</strong> e un'alimentazione sana sono i veri motori del tuo corpo.</p>
                             <p>Nel tuo piano personalizzato ti forniremo consigli nutrizionali pratici per massimizzare la ricomposizione corporea.</p>
                         </div>
                     </div>
-                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden bg-[#121214] border border-[#C8A96A]/30 shadow-xl relative">
-                        <img src="${LEONARD_HYDRATION_IMG}" alt="Leonard Hydration" class="w-full h-full object-contain p-2">
+                    <div class="w-full h-[30vh] max-h-[30vh] mx-auto rounded-2xl overflow-hidden  border border-[#C8A96A]/30 shadow-xl relative">
+                        <img src="${LEONARD_HYDRATION_IMG}" alt="Leonard Hydration" class="w-full h-full max-h-[32vh] object-contain p-2">
                     </div>
                 </div>
             `;
@@ -1122,14 +1092,25 @@
                     if (quizFooter) quizFooter.style.display = 'block';
 
                     if (globalMain) {
-                        globalMain.className = "flex-1 flex flex-col justify-center items-center overflow-hidden px-4 py-4 relative z-10 w-full";
+                        globalMain.className = "flex-1 flex flex-col justify-center items-center overflow-y-auto min-h-0 py-2 relative z-10 w-full";
+                    }
+
+                    const isFirstQuestion = (currentScreen === "question" && currentStepIndex === 0);
+                    const backBtn = document.getElementById('back-btn');
+                    if (backBtn) {
+                        backBtn.style.display = isFirstQuestion ? 'none' : 'flex';
+                    }
+                    
+                    const footerLegal = document.getElementById('footer-legal-container');
+                    if (footerLegal) {
+                        footerLegal.style.display = isFirstQuestion ? 'block' : 'none';
                     }
 
                     const containerElement = document.getElementById('app-container');
                     if (currentScreen === "question" && QUESTIONS[currentStepIndex] && QUESTIONS[currentStepIndex].type === 'image-cards') {
-                        containerElement.className = "w-full max-w-4xl mx-auto w-full";
+                        containerElement.className = "w-full w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 w-full";
                     } else {
-                        containerElement.className = "w-full max-w-2xl mx-auto w-full";
+                        containerElement.className = "w-full w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 w-full";
                     }
 
                     const footerBtn = document.getElementById('footer-cta-btn');
@@ -1206,52 +1187,70 @@
                     contentHtml = getHydrationEduScreenHtml();
                 } else {
                     const step = QUESTIONS[currentStepIndex];
-
                     const cardHeader = `
-                        <div class="text-center mb-4">
-                            <span class="text-brandGold font-serif italic text-xs tracking-widest uppercase block mb-1">${step.phase}</span>
-                            <h3 class="font-serif font-bold text-lg sm:text-xl text-white leading-tight">${step.title}</h3>
-                            ${step.description ? `<p class="text-gray-400 text-xs sm:text-sm font-sans font-light mt-1 max-w-md mx-auto leading-relaxed">${step.description}</p>` : ''}
+                        <div class="text-center w-full shrink-0 mb-12 sm:mb-16 mt-4">
+                            ${step.superTitle ? `<h1 class="font-serif font-bold text-4xl sm:text-5xl text-brandGold leading-tight mb-4 uppercase drop-shadow-md">${step.superTitle}</h1>` : ''}
+                            <h3 class="font-sans font-bold text-2xl sm:text-3xl text-white leading-tight">${step.title}</h3>
+                            ${step.description ? `<p class="text-base sm:text-lg font-sans font-light text-gray-400 mt-2 leading-relaxed">${step.description}</p>` : ''}
                         </div>
                     `;
 
-                    if (step.type === 'single') {
+                    if (step.name === 'plank_time') {
                         const optionsHtml = step.options.map(opt => `
-                            <button onclick="selectSingleOption('${step.name}', '${opt.value}')" class="w-full text-left px-5 py-4 rounded-lg border ${userAnswers[step.name] === opt.value ? 'border-brandGold bg-brandGold/5 text-white font-medium active-card-glow' : 'border-white/5 bg-brandCard hover:bg-white/5 hover:border-white/10 text-gray-300'} transition-all duration-200 font-sans text-sm tracking-wide flex items-center">
-                                ${opt.icon ? `<i class="fa-solid ${opt.icon} text-brandGold mr-3 text-base"></i>` : ''}
+                            <button onclick="selectSingleOption('${step.name}', '${opt.value}')" class="w-full text-left px-6 py-4 flex items-center justify-start rounded-xl border-2 ${userAnswers[step.name] === opt.value ? 'border-[#C8A96A] bg-[#C8A96A]/5 text-[#C8A96A] active-card-glow' : 'border-[#1e293b] bg-[#121214] hover:border-[#C8A96A]/30 text-gray-200 hover:text-white'} transition-all duration-300 font-sans text-lg sm:text-xl font-semibold tracking-wide group">
+                                ${opt.icon ? `<i class="fa-solid ${opt.icon} ${userAnswers[step.name] === opt.value ? 'text-[#C8A96A]' : 'text-brandGold/70 group-hover:text-brandGold'} mr-4 text-xl transition-colors duration-300"></i>` : ''}
                                 <span>${opt.label}</span>
                             </button>
                         `).join('');
 
                         contentHtml = `
-                            
-                            <div class="glass-card p-4 sm:p-6 rounded-xl max-w-xl mx-auto bg-[#121214]">
-                                ${cardHeader}
-                                <div class="flex flex-col gap-2">
+                            <div class="w-full h-full flex flex-col justify-between items-center py-6 px-4">
+                                <div class="text-center w-full shrink-0 mb-12 sm:mb-16">
+                                    ${step.superTitle ? `<h1 class="font-serif font-bold text-4xl sm:text-5xl text-[#C8A96A] leading-tight mb-4 uppercase drop-shadow-md">${step.superTitle}</h1>` : ''}
+                                    <h3 class="font-sans font-bold text-2xl sm:text-3xl text-[#FFFFFF] leading-tight">${step.title}</h3>
+                                    ${step.description ? `<p class="text-base sm:text-lg font-sans font-light text-gray-400 mt-2 leading-relaxed">${step.description}</p>` : ''}
+                                </div>
+                                <div class="w-full max-w-md mx-auto space-y-3 flex flex-col justify-center flex-1 my-auto">
                                     ${optionsHtml}
                                 </div>
-                                <p id="quiz-error" class="text-xs text-rose-500 font-bold mt-4 h-4 text-center"></p>
+                                <p id="quiz-error" class="text-xs text-rose-500 font-bold h-4 text-center w-full shrink-0"></p>
+                            </div>
+                        `;
+                    } else if (step.type === 'single') {
+                        const optionsHtml = step.options.map(opt => `
+                            <button onclick="selectSingleOption('${step.name}', '${opt.value}')" class="w-full text-left px-5 py-4 sm:py-5 rounded-xl border-2 ${userAnswers[step.name] === opt.value ? 'border-[#C8A96A] bg-[#C8A96A]/5 text-[#C8A96A] active-card-glow' : 'border-[#1e293b] bg-transparent hover:border-[#C8A96A]/30 text-gray-200 hover:text-white'} transition-all duration-300 font-sans text-lg sm:text-xl font-semibold tracking-wide flex items-center group">
+                                ${opt.icon ? `<i class="fa-solid ${opt.icon} ${userAnswers[step.name] === opt.value ? 'text-[#C8A96A]' : 'text-brandGold/70 group-hover:text-brandGold'} mr-4 text-xl transition-colors duration-300"></i>` : ''}
+                                <span>${opt.label}</span>
+                            </button>
+                        `).join('');
+
+                        contentHtml = `
+                            <div class="w-full h-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 flex flex-col items-center justify-center gap-2 sm:gap-4 py-2 pb-8">
+                                ${cardHeader}
+                                <div class="w-full flex flex-col gap-3 sm:gap-4 w-full">
+                                    ${optionsHtml}
+                                </div>
+                                <p id="quiz-error" class="text-xs text-rose-500 font-bold mt-2 h-4 text-center w-full shrink-0"></p>
                             </div>
                         `;
                     } else if (step.type === 'grid-icons') {
                         const gridCols = step.options.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2';
                         const optionsHtml = step.options.map(opt => `
-                            <button type="button" onclick="selectSingleOption('${step.name}', '${opt.value}')" class="flex flex-col items-center justify-center p-6 rounded-lg border ${userAnswers[step.name] === opt.value ? 'border-brandGold bg-brandGold/5 text-white active-card-glow' : 'border-white/5 bg-brandCard hover:bg-white/5 hover:border-white/10 text-gray-300'} transition-all duration-200 group text-center">
-                                <div class="h-12 w-12 rounded-full bg-white/5 border border-brandGold/10 flex items-center justify-center text-xl text-brandGold group-hover:scale-110 transition-transform mb-4">
+                            <button type="button" onclick="selectSingleOption('${step.name}', '${opt.value}')" class="flex flex-col items-center justify-center py-5 px-4 rounded-xl border-2 ${userAnswers[step.name] === opt.value ? 'border-[#C8A96A] bg-[#C8A96A]/5 text-white active-card-glow' : 'border-[#1e293b] bg-transparent hover:border-[#C8A96A]/30 text-gray-300'} transition-all duration-300 group text-center">
+                                <div class="h-14 w-14 rounded-full bg-white/5 border border-brandGold/10 flex items-center justify-center text-2xl text-brandGold group-hover:scale-110 transition-transform mb-4">
                                     <i class="fa-solid ${opt.icon}"></i>
                                 </div>
-                                <span class="font-sans font-medium text-xs sm:text-sm tracking-wide text-gray-200 group-hover:text-white transition-colors">${opt.label}</span>
+                                <span class="font-sans font-semibold text-base sm:text-lg tracking-wide text-gray-200 group-hover:text-white transition-colors">${opt.label}</span>
                             </button>
                         `).join('');
 
                         contentHtml = `
-                            
-                            <div class="glass-card p-4 sm:p-6 rounded-xl max-w-xl mx-auto bg-[#121214]">
+                            <div class="w-full h-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 flex flex-col items-center justify-center gap-2 sm:gap-4 py-2 pb-8">
                                 ${cardHeader}
-                                <div class="grid ${gridCols} gap-4">
+                                <div class="w-full grid ${gridCols} gap-3 sm:gap-4 w-full">
                                     ${optionsHtml}
                                 </div>
-                                <p id="quiz-error" class="text-xs text-rose-500 font-bold mt-4 h-4 text-center"></p>
+                                <p id="quiz-error" class="text-xs text-rose-500 font-bold mt-2 h-4 text-center w-full shrink-0"></p>
                             </div>
                         `;
                     } else if (step.type === 'image-cards') {
@@ -1259,16 +1258,16 @@
                             const isSelected = userAnswers[step.name] === opt.value;
                             const baseClass = isSelected 
                                 ? "w-full flex flex-col items-center justify-start rounded-xl border-2 border-[#C8A96A] bg-[#C8A96A]/5 active-card-glow transition-all duration-300 relative group overflow-hidden"
-                                : "w-full flex flex-col items-center justify-start rounded-xl border-2 border-[#1e293b] bg-[#121214] hover:border-[#C8A96A]/30 text-gray-300 transition-all duration-300 relative group overflow-hidden shadow-lg";
+                                : "w-full flex flex-col items-center justify-start rounded-xl border-2 border-[#1e293b]  hover:border-[#C8A96A]/30 text-gray-300 transition-all duration-300 relative group overflow-hidden ";
                             
                             return `
                                 <button type="button" onclick="selectImageCardOption('${step.name}', '${opt.value}')" class="${baseClass} h-[40vh] sm:h-[45vh] min-h-[180px]">
                                     <div class="w-full h-[80%] flex flex-col items-center justify-end relative">
                                         <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#121214]/50 z-0 pointer-events-none"></div>
-                                        <img src="${opt.image}" class="h-full w-auto max-w-none object-contain object-bottom drop-shadow-2xl relative z-10" alt="${opt.label}">
+                                        <img src="${opt.image}" class="h-full max-h-[32vh] w-auto max-w-none object-contain object-bottom drop-shadow-2xl relative z-10" alt="${opt.label}">
                                     </div>
-                                    <div class="w-full h-[20%] p-2 sm:p-3 bg-[#121214] z-20 flex items-center justify-center border-t border-white/5">
-                                        <span class="font-sans font-semibold text-[11px] sm:text-sm tracking-wide text-center block leading-tight ${isSelected ? 'text-[#C8A96A]' : 'text-gray-200 group-hover:text-white'} transition-colors">${opt.label}</span>
+                                    <div class="w-full h-[20%] p-2 sm:p-3  z-20 flex items-center justify-center border-t border-white/5">
+                                        <span class="font-sans font-semibold text-sm sm:text-base tracking-wide text-center block leading-tight ${isSelected ? 'text-[#C8A96A]' : 'text-gray-200 group-hover:text-white'} transition-colors">${opt.label}</span>
                                     </div>
                                 </button>
                             `;
@@ -1277,9 +1276,10 @@
                         contentHtml = `
                             <div class="w-full mx-auto flex flex-col items-center justify-center gap-3 sm:gap-6 h-full">
                                 <div class="text-center w-full shrink-0">
-                                    <span class="text-[#C8A96A] font-serif italic text-[10px] sm:text-xs tracking-widest uppercase block mb-1">${step.phase}</span>
-                                    <h3 class="font-serif font-bold text-xl sm:text-3xl text-white leading-tight mb-1 sm:mb-2">${step.title}</h3>
-                                    ${step.description ? `<p class="text-gray-400 text-[11px] sm:text-sm font-sans font-light max-w-md mx-auto leading-relaxed">${step.description}</p>` : ''}
+                                    <h3 class="font-sans font-bold text-3xl sm:text-4xl text-white leading-tight mb-4">${step.title}</h3>
+                                    ${step.description ? `<p class="text-gray-300 text-base sm:text-lg font-sans font-light leading-relaxed mb-4">
+${step.description}
+</p>` : ''}
                                 </div>
                                 
                                 <div class="w-full grid grid-cols-3 gap-2 sm:gap-4 flex-grow items-center">
@@ -1294,44 +1294,38 @@
                         const optionsHtml = step.options.map(opt => {
                             const isSelected = zones.includes(opt.value);
                             const baseClass = isSelected 
-                                ? "tz-btn w-full flex flex-col items-center justify-center p-4 rounded-xl border border-brandGold bg-brandGold/5 text-brandGold font-medium active-card-glow transition-all duration-300 relative group"
-                                : "tz-btn w-full flex flex-col items-center justify-center p-4 rounded-xl border border-white/5 bg-brandCard hover:bg-white/5 hover:border-white/10 text-gray-300 transition-all duration-300 relative group";
+                                ? "tz-btn w-full flex flex-col items-center justify-start rounded-xl border-2 border-[#C8A96A] bg-[#C8A96A]/5 active-card-glow transition-all duration-300 relative group overflow-hidden"
+                                : "tz-btn w-full flex flex-col items-center justify-start rounded-xl border-2 border-[#1e293b] hover:border-[#C8A96A]/30 text-gray-300 transition-all duration-300 relative group overflow-hidden";
                                 
-                            const checkOpacity = isSelected ? "1" : "0";
-                            const checkScale = isSelected ? "scale(1)" : "scale(0.8)";
-                            
+                                                        
                             const imgMap = {
-                                'pecs': 'assets/leonardo_chest_and_shoulders.png',
-                                'abs': 'assets/leonardo_core.png',
-                                'legs': 'assets/leonardo_legs_grid.png',
-                                'fullbody': 'assets/leonardo_facing_forward.png'
+                                'pecs': 'assets/leonardo_chest_and_shoulders.webp',
+                                'abs': 'assets/leonardo_core.webp',
+                                'legs': 'assets/leonardo_legs.webp'
                             };
-                            const imgHtml = imgMap[opt.value] ? `<img src="${imgMap[opt.value]}" class="w-full h-24 sm:h-32 object-contain mb-3 drop-shadow-lg" alt="${opt.label}">` : `<div class="w-full h-24 sm:h-32 flex items-center justify-center mb-3 opacity-20"><i class="fa-solid fa-image text-3xl"></i></div>`;
-                                
+                            
                             return `
-                                <button type="button" id="tz-btn-${opt.value}" onclick="toggleTargetZone('${opt.value}')" class="${baseClass}">
-                                    <div id="tz-check-${opt.value}" class="absolute top-3 right-3 text-brandGold transition-all duration-300 z-10" style="opacity: ${checkOpacity}; transform: ${checkScale};">
-                                        <i class="fa-solid fa-circle-check text-lg"></i>
+                                <button type="button" id="tz-btn-${opt.value}" onclick="toggleTargetZone('${opt.value}')" class="${baseClass} flex-1 w-full min-h-0 sm:min-h-[30vh] max-h-[23vh] sm:max-h-[45vh]">
+                                    <div class="w-full h-[70%] sm:h-[80%] flex flex-col items-center justify-end relative">
+                                        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#121214]/80 z-0 pointer-events-none"></div>
+                                        <img src="${imgMap[opt.value]}" class="w-full h-full object-contain object-bottom drop-shadow-2xl relative z-10" alt="${opt.label}">
                                     </div>
-                                    ${imgHtml}
-                                    <span class="text-center text-sm font-semibold">${opt.label}</span>
+                                    <div class="w-full h-[30%] sm:h-[20%] p-1 sm:p-2 z-20 flex items-center justify-center border-t border-white/5 bg-[#121214]">
+                                        <span class="font-sans font-semibold text-sm sm:text-base tracking-wide text-center block leading-tight ${isSelected ? 'text-[#C8A96A]' : 'text-gray-200 group-hover:text-white'} transition-colors">${opt.label}</span>
+                                    </div>
                                 </button>
                             `;
                         }).join('');
 
                         contentHtml = `
-                            <div class="w-full max-w-xl mx-auto flex flex-col items-center justify-center gap-4 sm:gap-6">
-                                <!-- 1. Standalone Title -->
-                                <div class="text-center w-full mb-2">
-                                    <span class="text-brandGold font-serif italic text-xs tracking-widest uppercase block mb-1">${step.phase}</span>
-                                    <h3 class="font-serif font-bold text-2xl sm:text-3xl text-brandGold leading-tight">${step.title}</h3>
+                            <div class="w-full h-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 flex flex-col items-center justify-center gap-1 sm:gap-2 py-1">
+                                <div class="text-center w-full max-w-xs mx-auto shrink-0 mb-2">
+                                    <h3 class="font-sans font-bold text-2xl sm:text-3xl text-white leading-tight">${step.title}</h3>
                                 </div>
-                                
-                                <!-- 2. Checkboxes in 2x2 grid -->
-                                <div class="w-full grid grid-cols-2 gap-3 sm:gap-4">
+                                <div class="w-full flex flex-col sm:flex-row gap-2 sm:gap-4 flex-1 min-h-0 justify-center items-center">
                                     ${optionsHtml}
                                 </div>
-                                <p id="quiz-error" class="text-xs text-rose-500 font-bold mt-1 h-4 text-center w-full"></p>
+                                <p id="quiz-error" class="text-xs text-rose-500 font-bold mt-1 h-2 text-center w-full shrink-0"></p>
                             </div>
                         `;
                     } else if (step.type.startsWith('input-')) {
@@ -1340,27 +1334,29 @@
                         if (step.type === 'input-age') suffix = "anni";
 
                         contentHtml = `
-                            
-                            <div class="glass-card p-4 sm:p-6 rounded-xl max-w-xl mx-auto bg-[#121214]">
-                                ${cardHeader}
+                            <div class="w-full h-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 flex flex-col items-center justify-center gap-2 sm:gap-4 py-2 pb-8">
+                                <div class="text-center w-full shrink-0 mb-12 sm:mb-16 mt-4">
+                                    <h3 class="font-sans font-bold text-2xl sm:text-3xl text-white leading-tight">${step.title}</h3>
+                                    ${step.description ? `<p class="text-base sm:text-lg font-sans font-light text-gray-400 mt-2 leading-relaxed">${step.description}</p>` : ''}
+                                </div>
                                 
-                                <div class="flex flex-col gap-4 max-w-xs mx-auto mb-4">
+                                <div class="flex flex-col gap-4 w-full max-w-xs mx-auto">
                                     <div class="relative flex items-center">
-                                        <input type="number" id="input-val" value="${userAnswers[step.name] || ''}" placeholder="${step.placeholder}" class="w-full text-center py-4 px-6 rounded-lg border border-brandBorder bg-brandDark focus:outline-none focus:border-brandGold text-3xl font-bold text-white font-sans" onkeydown="if(event.key==='Enter')nextStep()">
-                                        <span class="absolute right-6 text-gray-500 font-bold text-xs uppercase tracking-wider font-sans select-none">
+                                        <input type="number" id="input-val" value="${userAnswers[step.name] || ''}" placeholder="${step.placeholder}" class="w-full text-center py-4 px-6 rounded-xl border-2 border-[#1e293b] bg-transparent focus:outline-none focus:border-[#C8A96A] text-3xl font-bold text-white font-sans transition-all duration-300" onkeydown="if(event.key==='Enter')nextStep()">
+                                        <span class="absolute right-6 text-gray-500 font-bold text-sm uppercase tracking-wider font-sans select-none">
                                             ${suffix}
                                         </span>
                                     </div>
                                 </div>
                                 
-                                <p id="input-error" class="text-xs text-rose-500 font-bold mb-4 h-4 font-sans text-center"></p>
+                                <p id="input-error" class="text-xs text-rose-500 font-bold mt-2 h-4 font-sans text-center shrink-0"></p>
                             </div>
                         `;
                     } else if (step.type === 'email') {
                         contentHtml = `
                             
-                            <div class="glass-card p-4 sm:p-8 rounded-xl max-w-xl mx-auto flex flex-col items-center bg-[#121214]">
-                                <div class="h-16 w-16 rounded-2xl bg-brandGold/5 border border-brandGold/20 text-brandGold flex items-center justify-center text-2xl mb-4">
+                            <div class="glass-card p-4 sm:p-8 rounded-xl w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 flex flex-col items-center ">
+                                <div class="h-16 w-16 rounded-2xl bg-brandGold/5  text-brandGold flex items-center justify-center text-2xl mb-4">
                                     <i class="fa-regular fa-envelope-open"></i>
                                 </div>
                                 ${cardHeader}
@@ -1405,6 +1401,21 @@
         async function submitQuizLeads() {
             const container = document.getElementById('app-container');
             
+            // Trigger transactional email asynchronously
+            const userEmail = userAnswers.email;
+            const selectedGoal = userAnswers.ideal_build === 'bulky' ? 'Grosso e Muscoloso' : (userAnswers.ideal_build === 'athletic' ? 'Definito e Atletico' : 'Snello e Agile');
+            const selectedLevel = userAnswers.pushups_count || 'Non specificato';
+
+            fetch('/api/send-email', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: userEmail, goal: selectedGoal, strengthLevel: selectedLevel })
+            }).catch(e => console.error('Errore invio email:', e));
+            
+            // Hide the global footer immediately so the "Generate My Plan" button disappears
+            const quizFooter = document.getElementById('quiz-footer');
+            if (quizFooter) quizFooter.style.display = 'none';
+            
             gsap.to(container, {
                 opacity: 0,
                 y: -10,
@@ -1412,12 +1423,12 @@
                 ease: "power1.inOut",
                 onComplete: () => {
                     container.innerHTML = `
-                        <div class="glass-card p-8 sm:p-12 rounded-xl text-center max-w-xl mx-auto flex flex-col items-center bg-[#121214] border border-brandGold/20">
+                        <div class="glass-card p-8 sm:p-12 rounded-xl text-center w-full max-w-md sm:max-w-lg mx-auto px-4 sm:px-6 flex flex-col items-center  ">
                             <div class="relative flex items-center justify-center mb-8">
                                 <div class="animate-spin rounded-full h-16 w-16 border-4 border-brandGold/20 border-t-brandGold"></div>
                                 <i class="fa-solid fa-calculator text-brandGold absolute text-xl"></i>
                             </div>
-                            <h3 class="font-serif font-medium text-2xl mb-4 text-white italic">Analisi in corso...</h3>
+                            <h3 class="font-sans font-bold text-2xl text-white italic mb-4">Analisi in corso...</h3>
                             
                             <div class="min-h-[48px] flex items-center justify-center">
                                 <p id="dynamic-loader-text" class="text-gray-400 text-sm font-sans font-light transition-opacity duration-200">
