@@ -29,8 +29,8 @@
                 theme: {
                     extend: {
                         colors: {
-                            brandDark: '#050b14',
-                            brandBg: '#050b14',
+                            brandDark: '#070708',
+                            brandBg: '#070708',
                             brandCard: '#0d1527',
                             brandBorder: '#1e293b',
                             brandGold: '#C8A96A',
@@ -55,7 +55,7 @@
             width: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #050b14;
+            background: #070708;
         }
         ::-webkit-scrollbar-thumb {
             background: #1e293b;
@@ -67,7 +67,7 @@
 
         /* Deep Obsidian Background */
         .ambient-bg {
-            background-color: #050b14;
+            background-color: #070708;
             background-image: radial-gradient(circle at top right, rgba(200, 169, 106, 0.05) 0%, transparent 55%),
                               radial-gradient(circle at bottom left, rgba(20, 50, 120, 0.1) 0%, transparent 60%);
         }
@@ -1197,7 +1197,7 @@ ${somaticDesc}
 
                     if (step.name === 'plank_time') {
                         const optionsHtml = step.options.map(opt => `
-                            <button onclick="selectSingleOption('${step.name}', '${opt.value}')" class="w-full text-left px-6 py-4 flex items-center justify-start rounded-xl border-2 ${userAnswers[step.name] === opt.value ? 'border-[#C8A96A] bg-[#C8A96A]/5 text-[#C8A96A] active-card-glow' : 'border-[#1e293b] bg-[#121214] hover:border-[#C8A96A]/30 text-gray-200 hover:text-white'} transition-all duration-300 font-sans text-lg sm:text-xl font-semibold tracking-wide group">
+                            <button onclick="selectSingleOption('${step.name}', '${opt.value}')" class="w-full text-left px-6 py-4 flex items-center justify-start rounded-xl border-2 ${userAnswers[step.name] === opt.value ? 'border-[#C8A96A] bg-[#C8A96A]/5 text-[#C8A96A] active-card-glow' : 'border-[#1e293b] bg-transparent hover:border-[#C8A96A]/30 text-gray-200 hover:text-white'} transition-all duration-300 font-sans text-lg sm:text-xl font-semibold tracking-wide group">
                                 ${opt.icon ? `<i class="fa-solid ${opt.icon} ${userAnswers[step.name] === opt.value ? 'text-[#C8A96A]' : 'text-brandGold/70 group-hover:text-brandGold'} mr-4 text-xl transition-colors duration-300"></i>` : ''}
                                 <span>${opt.label}</span>
                             </button>
@@ -1263,7 +1263,7 @@ ${somaticDesc}
                             return `
                                 <button type="button" onclick="selectImageCardOption('${step.name}', '${opt.value}')" class="${baseClass} h-[40vh] sm:h-[45vh] min-h-[180px]">
                                     <div class="w-full h-[80%] flex flex-col items-center justify-end relative">
-                                        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#121214]/50 z-0 pointer-events-none"></div>
+                                        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#070708]/50 z-0 pointer-events-none"></div>
                                         <img src="${opt.image}" class="h-full max-h-[32vh] w-auto max-w-none object-contain object-bottom drop-shadow-2xl relative z-10" alt="${opt.label}">
                                     </div>
                                     <div class="w-full h-[20%] p-2 sm:p-3  z-20 flex items-center justify-center border-t border-white/5">
@@ -1307,10 +1307,10 @@ ${step.description}
                             return `
                                 <button type="button" id="tz-btn-${opt.value}" onclick="toggleTargetZone('${opt.value}')" class="${baseClass} w-full h-[18vh] sm:h-[22vh] min-h-[100px] max-h-[150px] sm:max-h-[220px]">
                                     <div class="w-full h-[75%] flex flex-col items-center justify-end relative rounded-t-xl overflow-hidden">
-                                        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#121214]/80 z-0 pointer-events-none"></div>
+                                        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#070708]/80 z-0 pointer-events-none"></div>
                                         <img src="${imgMap[opt.value]}" class="h-full max-h-full w-auto object-contain object-bottom drop-shadow-2xl relative z-10" alt="${opt.label}">
                                     </div>
-                                    <div class="w-full h-[25%] p-1 sm:p-2 z-20 flex items-center justify-center border-t border-white/5 bg-[#121214] shrink-0">
+                                    <div class="w-full h-[25%] p-1 sm:p-2 z-20 flex items-center justify-center border-t border-white/5 bg-[#070708] shrink-0">
                                         <span class="font-sans font-semibold text-sm sm:text-base tracking-wide text-center block leading-tight ${isSelected ? 'text-[#C8A96A]' : 'text-gray-200 group-hover:text-white'} transition-colors">${opt.label}</span>
                                     </div>
                                 </button>
