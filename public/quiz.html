@@ -1469,7 +1469,9 @@ ${step.description}
             });
 
             // Structure leads payload
+            const leadId = crypto.randomUUID();
             const payload = {
+                id: leadId,
                 email: userAnswers.email,
                 objective: userAnswers.ideal_build === 'bulky' ? 'Grosso e Muscoloso' : (userAnswers.ideal_build === 'athletic' ? 'Definito e Atletico' : 'Snello e Agile'),
                 fitness_level: userAnswers.pushups_count || 'Non specificato',
@@ -1491,16 +1493,13 @@ ${step.description}
             // Write to Supabase Leads
             if (supabaseClient) {
                 try {
-                    const { data, error } = await supabaseClient
+                    const { error } = await supabaseClient
                         .from('memigliore_leads')
-                        .insert([payload])
-                        .select();
+                        .insert([payload]);
                     
                     if (error) throw error;
-                    console.log("Lead salvato con successo su Supabase:", data);
-                    if (data && data[0]) {
-                        localStorage.setItem('memigliore_lead_id', data[0].id);
-                    }
+                    console.log("Lead salvato con successo su Supabase:", leadId);
+                    localStorage.setItem('memigliore_lead_id', leadId);
                 } catch (err) {
                     console.error("Errore database Supabase, salvato localmente.", err);
                 }
